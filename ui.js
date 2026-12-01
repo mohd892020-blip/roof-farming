@@ -86,7 +86,11 @@ const UI = (() => {
           [50, 72, -45, 19, 1], [50, 72, 45, 19, 0], [50, 58, -35, 18, 0], [50, 58, 35, 18, 1],
           [50, 46, -15, 16, 1], [50, 46, 15, 16, 0], [50, 40, 0, 14, 0],
         ]);
-      if (L.fruit) s += [[38, 70, 7], [62, 64, 7.5], [46, 54, 6.5], [58, 80, 7], [30, 59, 6]].map(a => fruit(L, ...a)).join('');
+      if (L.fruit) {
+        const fs = L.fruitSize || 1;
+        const spots = fs > 1.2 ? [[40, 74, 7], [62, 62, 7.5]] : [[38, 70, 7], [62, 64, 7.5], [46, 54, 6.5], [58, 80, 7], [30, 59, 6]];
+        s += spots.map(a => fruit(L, a[0], a[1], a[2] * fs)).join('');
+      }
       return s;
     }
     const STAGES = [stage0, stage1, stage2, stage3];
@@ -105,6 +109,17 @@ const UI = (() => {
     }
     return { plant, icon };
   })();
+
+  // أيقونة أي بضاعة: نبتة، أو نسخة ملوّنة منها، أو بيض وعسل
+  function itemIcon(id) {
+    if (DATA.PLANTS[id]) return Art.icon(DATA.PLANTS[id]);
+    const g = DATA.EXTRA_GOODS[id];
+    if (g && g.base) {
+      const b = DATA.PLANTS[g.base];
+      return Art.icon({ ...b, images: null, look: { ...b.look, ...g.look } });
+    }
+    return `<span class="emoji-ic">${g ? g.icon : '❔'}</span>`;
+  }
 
   /* =====================================================
      تنسيق الوقت بالعربية
@@ -273,6 +288,9 @@ const UI = (() => {
     el.boardBadge.textContent = ready;
     el.carrier.hidden = !Game.pigeonWaiting() || !!lockState || carrierLeaving;
     el.kitchenBadge.hidden = !DATA.RECIPE_ORDER.some(id => Game.canCook(DATA.RECIPES[id]));
+    el.farmBtn.hidden = !DATA.FARM_ORDER.some(id => s.farm[id]) || !!lockState;
+    el.farmBadge.hidden = !DATA.FARM_ORDER.some(id => s.farm[id] && s.farm[id].stock > 0);
+    el.bookBadge.hidden = !Game.unreadChapters();
     renderDecor();
     el.roofName.textContent = s.roofName || DATA.DEFAULT_ROOF_NAME;
     const n = Game.cropCount();
@@ -415,14 +433,15 @@ const UI = (() => {
     if (r.bonus) coinHold++;
     render();
     Sound.play('harvest');
-    fly(Art.icon(r.plant), from, el.btnShop, { count: 1, onArrive: () => replay(el.shopBadge, 'bump') });
+    fly(itemIcon(r.hybrid ? r.hybrid.id : r.plant.id), from, el.btnShop, { count: 1, onArrive: () => replay(el.shopBadge, 'bump') });
     fly('<span class="fly-star">⭐</span>', from, el.levelPill, { count: 1, onArrive: () => replay(el.levelPill, 'bump') });
     if (r.bonus) {
       const target = Game.state.coins;
       fly('<span class="coin"></span>', from, el.coinsPill, { count: 2, onArrive: () => { coinHold--; countCoinsTo(target); } });
     }
     floatText(`+1 ${r.plant.name}  ⭐${r.xp}${r.bonus ? `  🪙${r.bonus}` : ''}`, from);
-    showFact(r.plant, r.fact);
+    if (r.hybrid) showDiscovery(r.hybrid);
+    else showFact(r.plant, r.fact);
     if (r.levelUps.length) setTimeout(() => showLevelUps(r.levelUps), 900);
   }
 
@@ -579,6 +598,8 @@ const UI = (() => {
     LevelMap.close();
     Kitchen.close();
     Stall.close();
+    Farm.close();
+    Book.close();
     const t = Parent.lockText(reason);
     const r = Game.restInfo();
     const next = r.nextMs != null ? `<p class="rest-next">🌱 أقرب نبتة تجهز بعد ${fmtLong(r.nextMs)}</p>` : '';
@@ -595,7 +616,7 @@ const UI = (() => {
   let wasResting = false;
 
   function checkRest() {
-    if (lockState || Game.isFirstRun() || Parent.panelOpen || Kitchen.isOpen || Stall.isOpen || Tutorial.active) return;
+    if (lockState || Game.isFirstRun() || Parent.panelOpen || Kitchen.isOpen || Stall.isOpen || Farm.isOpen || Book.isOpen || Tutorial.active) return;
     const r = Game.restInfo();
     if (!r.resting) { wasResting = false; return; }
     if (wasResting || !el.modalOverlay.hidden || sheet || mode.type !== 'none') return;
@@ -659,6 +680,22 @@ const UI = (() => {
     $('loginOk').onclick = closeModal;
   }
 
+  function checkEvent() {
+    if (lockState || Game.isFirstRun() || Parent.panelOpen || Tutorial.active || !el.modalOverlay.hidden || pendingGrandma) return;
+    const ev = Game.eventGreeting();
+    if (!ev) return;
+    render();
+    Sound.play('gift');
+    showModal(`
+      <div class="hero">${ev.icon}</div>
+      <h2>${ev.name}</h2>
+      <p>${ev.text}</p>
+      ${ev.gift ? `<p class="rest-next">صارت ${ev.gift.name} ${ev.gift.icon} على سطحك</p>` : ''}
+      <div class="row"><button class="btn green big" id="eventOk">يسلموا! 💚</button></div>`);
+    $('eventOk').onclick = closeModal;
+    confetti();
+  }
+
   /* ---------- رسائل عند العودة: الجدّة تسقي عنك ---------- */
 
   let pendingGrandma = null;
@@ -691,6 +728,8 @@ const UI = (() => {
     if (u.type === 'plot') return ['🪴', 'حوض جديد تقدر تشتريه'];
     if (u.type === 'tier') return [u.tier.icon, `ترقية الأحواض: ${u.tier.name}`];
     if (u.type === 'decor') return [u.decor.icon, `زينة: ${u.decor.name}`];
+    if (u.type === 'farm') return [u.farm.icon, u.farm.name];
+    if (u.type === 'story') return ['📜', `حكاية: ${u.chapter.title}`];
     return [u.tool.icon, u.tool.name];
   }
 
@@ -821,6 +860,13 @@ const UI = (() => {
     return list;
   }
 
+  function seasonTag(id) {
+    const s = DATA.SEASONS[DATA.PLANT_SEASON[id]];
+    if (!s) return '';
+    const now = s.id === Game.season();
+    return `<span class="${now ? 'in-season' : ''}">${s.icon} ${now ? 'موسمها هلّق!' : `موسمها ${s.name}`}</span>`;
+  }
+
   function seedCard(p, withPlant) {
     const s = Game.state;
     const owned = s.seeds[p.id] || 0;
@@ -833,6 +879,7 @@ const UI = (() => {
         <h3>${p.name}</h3>
         <div class="meta">
           <span>⏳ ${fmtLong(p.growMs)}</span>
+          ${seasonTag(p.id)}
           <span>تُباع بـ <i class="coin sm"></i> ${p.sellPrice}</span>
           ${p.repeat ? `<span>🔁 يثمر ${p.repeat.harvests} مرات</span>` : ''}
         </div>
@@ -867,21 +914,20 @@ const UI = (() => {
       body += guardCards();
     } else {
       const crops = Game.state.crops;
-      const ids = DATA.PLANT_ORDER.filter(id => crops[id]);
+      const ids = [...DATA.PLANT_ORDER, ...DATA.EXTRA_ORDER].filter(id => crops[id]);
       const prods = DATA.RECIPE_ORDER.filter(id => Game.state.products[id]);
       if (!ids.length && !prods.length) {
         body += '<div class="empty-state"><span class="big-emoji">🧺</span>المخزن فارغ<br>احصد نباتاتك لتبيعها هنا</div>';
       } else {
         let total = 0;
         body += '<div class="card-list">' + ids.map(id => {
-          const p = DATA.PLANTS[id];
           const n = crops[id];
           const price = Game.sellPriceFor(id);
           total += n * price;
           return `<div class="item-card">
-            <div class="ic">${Art.icon(p)}</div>
+            <div class="ic">${itemIcon(id)}</div>
             <div class="info">
-              <h3>${p.name} × ${n}</h3>
+              <h3>${Game.itemName(id)} × ${n}</h3>
               <div class="meta"><span>الواحدة بـ <i class="coin sm"></i> ${price}</span></div>
             </div>
             <div class="actions">
@@ -1029,7 +1075,7 @@ const UI = (() => {
     const s = Game.state;
     const items = DATA.DECOR_ORDER.map(id => DATA.DECOR[id]);
     const shop = items.filter(d => !d.challenge && !(d.id in s.decor) && Game.decorUnlocked(d));
-    const next = items.find(d => !d.challenge && !Game.decorUnlocked(d));
+    const next = items.find(d => !d.challenge && !d.album && !Game.decorUnlocked(d));
     const owned = items.filter(d => d.id in s.decor);
     const ch = Game.currentChallenge();
     let html = '<h3 class="section-title">🏮 زينة السطح</h3>';
@@ -1229,6 +1275,17 @@ const UI = (() => {
   }
   function hideFact() { el.factCard.classList.remove('show'); }
 
+  // النحل لقّح النبتة: نسخة ملوّنة جديدة
+  function showDiscovery(h) {
+    const g = DATA.EXTRA_GOODS[h.id];
+    el.factCard.innerHTML = `<div class="fact-icon">${itemIcon(h.id)}</div>
+      <div><h3>${h.first ? '🐝 اكتشاف جديد!' : '🐝 النحل لقّحها'}</h3><p>طلعت ${g.name}! بتنباع بـ ${g.price} عملة</p></div>`;
+    el.factCard.classList.add('show');
+    clearTimeout(factTimer);
+    factTimer = setTimeout(hideFact, 6000);
+    if (h.first) { Sound.play('gift'); confetti(); }
+  }
+
   /* =====================================================
      المؤثرات
      ===================================================== */
@@ -1344,7 +1401,8 @@ const UI = (() => {
       'toast', 'factCard', 'btnShop', 'btnSeeds', 'btnUpgrade', 'shopBadge', 'sheetOverlay', 'sheetTitle', 'sheetBody',
       'sheetClose', 'modalOverlay', 'modal', 'fx', 'pigeonLane', 'levelPill', 'levelNum', 'xpFill', 'energyPill',
       'energyText', 'energyFill', 'upgradeBadge', 'scarecrow', 'mapBtn', 'birdLayer', 'app', 'lockScreen',
-      'weatherChip', 'boardBtn', 'boardBadge', 'carrier', 'btnKitchen', 'btnStall', 'kitchenBadge', 'decorLayer'].forEach(id => { el[id] = $(id); });
+      'weatherChip', 'boardBtn', 'boardBadge', 'carrier', 'btnKitchen', 'btnStall', 'kitchenBadge', 'decorLayer',
+      'farmBtn', 'farmBadge', 'bookBtn', 'bookBadge'].forEach(id => { el[id] = $(id); });
 
     el.plots.addEventListener('click', e => {
       const b = e.target.closest('.plot');
@@ -1357,6 +1415,8 @@ const UI = (() => {
     el.btnUpgrade.onclick = () => openSheet('upgrade');
     el.btnKitchen.onclick = () => { setMode({ type: 'none' }); Kitchen.show(); };
     el.btnStall.onclick = () => { setMode({ type: 'none' }); Stall.show(); };
+    el.farmBtn.onclick = () => { setMode({ type: 'none' }); Farm.show(); };
+    el.bookBtn.onclick = () => { setMode({ type: 'none' }); Book.show(Game.unreadChapters() ? 'story' : null); };
     el.sheetClose.onclick = closeSheet;
     el.sheetOverlay.addEventListener('click', e => { if (e.target === el.sheetOverlay) closeSheet(); });
     el.sheetBody.addEventListener('click', onSheetClick);
@@ -1368,7 +1428,11 @@ const UI = (() => {
     window.addEventListener('resize', layoutPlots);
     Game.on('sprinkled', i => setTimeout(() => { if (!document.hidden && plotEl(i)) rain(plotEl(i)); }, 50));
     Game.on('rained', i => setTimeout(() => { if (!document.hidden && plotEl(i)) rain(plotEl(i)); }, 50));
-    el.weatherChip.onclick = () => { const w = Game.weather; toast(`${w.icon} اليوم ${w.name}: ${w.desc}`, 3000); };
+    el.weatherChip.onclick = () => {
+      const w = Game.weather;
+      const s = DATA.SEASONS[Game.season()];
+      toast(`${w.icon} اليوم ${w.name}: ${w.desc} · ${s.icon} فصل ${s.name}`, 3500);
+    };
     el.boardBtn.onclick = () => openSheet('orders');
     el.carrier.onclick = feedCarrier;
   }
@@ -1382,6 +1446,7 @@ const UI = (() => {
     if (!lockState && Parent.shouldWarn(now)) toast('باقي دقيقتين للعب اليوم ⏳ سطحك بينحفظ لحاله', 4500);
     showNotices();
     checkLogin();
+    checkEvent();
     checkRest();
     render();
   }
@@ -1415,6 +1480,8 @@ const UI = (() => {
     Stall.init();
     Cat.init();
     Sound.init();
+    Farm.init();
+    Book.init();
     Tutorial.init();
 
     // تشغيل اللعبة بدون إنترنت وتثبيتها على الشاشة الرئيسية
@@ -1424,6 +1491,7 @@ const UI = (() => {
   return {
     start, render, toast, Art, unlockLabel, plotEl, fxPoint, el, confetti,
     showModal, closeModal, replay, escapeHtml, refreshLock, fly, floatText, coinFx, setMode, updateModeBanner,
+    itemIcon, fmtLong,
   };
 })();
 

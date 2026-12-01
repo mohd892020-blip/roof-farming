@@ -43,7 +43,7 @@ const Cat = (() => {
 
   function zone() {
     const w = home.clientWidth;
-    return { min: 86, max: Math.max(120, w - 74) };
+    return { min: 150, max: Math.max(190, w - 74) };
   }
 
   function pose(p) {

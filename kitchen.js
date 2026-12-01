@@ -32,7 +32,7 @@ const Kitchen = (() => {
     return Object.keys(r.needs).map(id => {
       const have = Game.state.crops[id] || 0;
       const n = r.needs[id];
-      return `<span class="need ${have >= n ? 'ok' : ''}"><span class="mini-ic">${UI.Art.icon(DATA.PLANTS[id])}</span>${Math.min(have, n)}/${n}</span>`;
+      return `<span class="need ${have >= n ? 'ok' : ''}"><span class="mini-ic">${UI.itemIcon(id)}</span>${Math.min(have, n)}/${n}</span>`;
     }).join('');
   }
 
@@ -77,7 +77,7 @@ const Kitchen = (() => {
     let body;
     if (step === 'add') {
       body = `<p class="cook-hint">اضغط على المكونات لتضعها 👇</p>
-        <div class="ing-row">${left.map((pid, k) => `<button class="ing" data-ing="${k}" aria-label="${DATA.PLANTS[pid].name}">${UI.Art.icon(DATA.PLANTS[pid])}</button>`).join('')}</div>`;
+        <div class="ing-row">${left.map((pid, k) => `<button class="ing" data-ing="${k}" aria-label="${Game.itemName(pid)}">${UI.itemIcon(pid)}</button>`).join('')}</div>`;
     } else if (step === 'act') {
       body = `<p class="cook-hint">استمر بالضغط، على مهلك 🌟</p>
         <div class="cook-meter"><span class="meter"><span class="meter-fill xp" style="width:${Math.round((taps / r.taps) * 100)}%"></span></span></div>
@@ -103,7 +103,7 @@ const Kitchen = (() => {
   function addIngredient(btn) {
     const k = Number(btn.dataset.ing);
     const pid = job.left[k];
-    UI.fly(UI.Art.icon(DATA.PLANTS[pid]), btn.getBoundingClientRect(), $('pot'), {
+    UI.fly(UI.itemIcon(pid), btn.getBoundingClientRect(), $('pot'), {
       count: 1,
       onArrive: () => { const pot = $('pot'); if (pot) UI.replay(pot, 'wiggle'); },
     });

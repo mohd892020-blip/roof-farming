@@ -66,6 +66,7 @@ const Game = (() => {
     if (crop && crop.bird) r *= DATA.BIRDS.SLOW;
     if (crop && crop.pest && !away) r *= DATA.PESTS.SLOW;
     if (crop && crop.quick) r *= plant(crop.plantId).growMs / (crop.tutorial ? DATA.TUTORIAL_GROW_MS : DATA.QUICK_START.MS);
+    if (crop && DATA.PLANT_SEASON[crop.plantId] === season()) r *= DATA.SEASON_BOOST;
     return r;
   }
 
@@ -74,6 +75,7 @@ const Game = (() => {
   function tick(now) {
     refreshEnergy(now);
     refreshDay(now);
+    farmTick(now);
     let dt = now - state.lastSeen;
     if (!Number.isFinite(dt) || dt < 0) {
       // الساعة رجعت للخلف: لا نمو سالب، نبدأ العدّ من الوقت الحالي
@@ -438,7 +440,9 @@ const Game = (() => {
     DATA.PLOT_UNLOCKS.forEach(u => { if (u.level === L) list.push({ type: 'plot' }); });
     DATA.TIER_ORDER.forEach(id => { const t = DATA.TIERS[id]; if (t.level === L && t.price) list.push({ type: 'tier', tier: t }); });
     DATA.TOOL_ORDER.forEach(id => { const t = DATA.TOOLS[id]; if (t.level === L) list.push({ type: 'tool', tool: t }); });
-    DATA.DECOR_ORDER.forEach(id => { const d = DATA.DECOR[id]; if (!d.challenge && d.level === L) list.push({ type: 'decor', decor: d }); });
+    DATA.DECOR_ORDER.forEach(id => { const d = DATA.DECOR[id]; if (!d.challenge && !d.album && d.level === L) list.push({ type: 'decor', decor: d }); });
+    DATA.FARM_ORDER.forEach(id => { const f = DATA.FARM[id]; if (f.level === L) list.push({ type: 'farm', farm: f }); });
+    DATA.STORY.forEach(c => { if (c.level === L && L > 1) list.push({ type: 'story', chapter: c }); });
     return list;
   }
 
@@ -551,7 +555,12 @@ const Game = (() => {
     const plot = state.plots[i];
     const levelBefore = level();
 
-    state.crops[p.id] = (state.crops[p.id] || 0) + 1;
+    // التلقيح: نبتة جارة مناسبة + خلية نحل = نسخة ملوّنة بدل العادية
+    const hybrid = hybridFor(i, p.id);
+    const got = hybrid ? hybrid.result : p.id;
+    const firstFind = !!hybrid && !state.stats.discovered[got];
+    if (hybrid) state.stats.discovered[got] = true;
+    state.crops[got] = (state.crops[got] || 0) + 1;
     state.xp += p.xp;
     // مكافأة نوع الحوض تُدفع مباشرة عند الحصاد
     const bonus = Math.round(p.sellPrice * tierOf(i).bonus);
@@ -580,10 +589,11 @@ const Game = (() => {
     const levelUps = [];
     for (let L = levelBefore + 1; L <= levelAfter; L++) levelUps.push({ level: L, unlocks: unlocksAt(L) });
     // المعلومات تتناوب بالترتيب (بلا عشوائية)
-    return { ok: true, plant: p, xp: p.xp, bonus, fact: p.facts[count % p.facts.length], levelUps };
+    return { ok: true, plant: p, xp: p.xp, bonus, fact: p.facts[count % p.facts.length], levelUps, hybrid: hybrid ? { id: got, first: firstFind } : null };
   }
 
-  const sellPriceFor = plantId => plant(plantId).sellPrice;
+  const sellPriceFor = id => (plant(id) ? plant(id).sellPrice : DATA.EXTRA_GOODS[id].price);
+  const itemName = id => (plant(id) || DATA.EXTRA_GOODS[id]).name;
 
   function sell(plantId, n = 1) {
     const have = state.crops[plantId] || 0;
@@ -626,6 +636,7 @@ const Game = (() => {
     }
     state.products[id] = (state.products[id] || 0) + 1;
     state.stats.cooked++;
+    state.stats.cookedBy[id] = (state.stats.cookedBy[id] || 0) + 1;
     commit();
     return { ok: true, recipe: r };
   }
@@ -652,6 +663,9 @@ const Game = (() => {
     DATA.PLANT_ORDER.forEach(id => {
       if (state.crops[id]) list.push({ kind: 'crop', id, name: plant(id).name, count: state.crops[id], price: sellPriceFor(id) });
     });
+    DATA.EXTRA_ORDER.forEach(id => {
+      if (state.crops[id]) list.push({ kind: 'crop', id, name: itemName(id), count: state.crops[id], price: sellPriceFor(id) });
+    });
     DATA.RECIPE_ORDER.forEach(id => {
       if (state.products[id]) list.push({ kind: 'product', id, name: DATA.RECIPES[id].name, count: state.products[id], price: DATA.RECIPES[id].price });
     });
@@ -677,11 +691,11 @@ const Game = (() => {
 
   /* ---------- الزينة ---------- */
 
-  const decorUnlocked = d => !d.challenge && level() >= d.level;
+  const decorUnlocked = d => !d.challenge && !d.album && level() >= d.level;
 
   function buyDecor(id) {
     const d = DATA.DECOR[id];
-    if (!d || d.challenge || id in state.decor) return { ok: false, reason: 'unknown' };
+    if (!d || d.challenge || d.album || id in state.decor) return { ok: false, reason: 'unknown' };
     if (!decorUnlocked(d)) return { ok: false, reason: 'level' };
     if (state.coins < d.price) return { ok: false, reason: 'coins' };
     state.coins -= d.price;
@@ -715,6 +729,168 @@ const Game = (() => {
     state.decor[ch.decor] = true;
     commit();
     return { ok: true, challenge: ch, decor: DATA.DECOR[ch.decor] };
+  }
+
+  /* ---------- الفصول ---------- */
+
+  // حسب شهر الجهاز (نصف الكرة الشمالي)
+  function season(now = Date.now()) {
+    const m = new Date(now).getMonth();
+    if (m === 11 || m <= 1) return 'winter';
+    if (m <= 4) return 'spring';
+    if (m <= 7) return 'summer';
+    return 'autumn';
+  }
+
+  /* ---------- الخم والخلية ---------- */
+
+  // الإنتاج بالطوابع الزمنية، يوقف لما يمتلي العش، والساعة للخلف ما بتعمل إنتاج سالب
+  function farmTick(now) {
+    for (const id of DATA.FARM_ORDER) {
+      const def = DATA.FARM[id];
+      if (!state.farm[id]) {
+        if (level() >= def.level) { state.farm[id] = { stock: 1, since: now }; markDirty(); }
+        continue;
+      }
+      const f = state.farm[id];
+      if (now < f.since || f.stock >= def.cap) { f.since = now; continue; }
+      const n = Math.floor((now - f.since) / def.everyMs);
+      if (n > 0) {
+        f.stock = Math.min(def.cap, f.stock + n);
+        f.since = f.stock >= def.cap ? now : f.since + n * def.everyMs;
+        markDirty();
+      }
+    }
+  }
+
+  function farmInfo(id, now = Date.now()) {
+    const def = DATA.FARM[id];
+    const f = state.farm[id];
+    if (!f) return { def, owned: false };
+    const full = f.stock >= def.cap;
+    return { def, owned: true, stock: f.stock, full, nextMs: full ? 0 : Math.max(0, def.everyMs - (now - f.since)) };
+  }
+
+  function collectFarm(id) {
+    const f = state.farm[id];
+    if (!f || !f.stock) return { ok: false };
+    const def = DATA.FARM[id];
+    const n = f.stock;
+    if (f.stock >= def.cap) f.since = Date.now();
+    f.stock = 0;
+    state.crops[def.good] = (state.crops[def.good] || 0) + n;
+    commit();
+    return { ok: true, n, good: DATA.EXTRA_GOODS[def.good] };
+  }
+
+  /* ---------- التلقيح ---------- */
+
+  function neighbors(i) {
+    const n = state.plots.length;
+    const cols = n <= 9 ? 3 : 4;
+    const out = [i - cols, i + cols];
+    if (i % cols) out.push(i - 1);
+    if ((i + 1) % cols) out.push(i + 1);
+    return out.filter(k => k >= 0 && k < n);
+  }
+
+  function hybridFor(i, plantId) {
+    if (!state.farm.hive) return null;
+    const near = neighbors(i).map(k => state.plots[k].crop && state.plots[k].crop.plantId).filter(Boolean);
+    return DATA.HYBRIDS.find(h => h.a === plantId && near.includes(h.b)) || null;
+  }
+
+  /* ---------- قصة الجدّة ---------- */
+
+  function chapters() {
+    const L = level();
+    return DATA.STORY.map((c, k) => ({ ...c, index: k, unlocked: L >= c.level, read: state.story.read.includes(k) }));
+  }
+  const unreadChapters = () => chapters().filter(c => c.unlocked && !c.read).length;
+
+  function readChapter(k) {
+    const c = chapters()[k];
+    if (!c || !c.unlocked || c.read) return { ok: false, coins: 0 };
+    state.story.read.push(k);
+    state.coins += c.coins;
+    commit();
+    return { ok: true, coins: c.coins };
+  }
+
+  /* ---------- دفتر المزارع ---------- */
+
+  function albumPage(id) {
+    const st = state.stats;
+    let items;
+    if (id === 'plants') items = DATA.PLANT_ORDER.map(k => ({ id: k, done: !!st.harvested[k] }));
+    else if (id === 'kitchen') items = DATA.RECIPE_ORDER.map(k => ({ id: k, done: !!st.cookedBy[k] }));
+    else items = DATA.HYBRIDS.map(h => ({ id: h.result, done: !!st.discovered[h.result] }));
+    const done = items.filter(x => x.done).length;
+    return { items, done, total: items.length, complete: done === items.length, claimed: state.album.claimed.includes(id) };
+  }
+
+  function claimAlbum(id) {
+    const pg = DATA.ALBUM_PAGES.find(x => x.id === id);
+    const info = pg && albumPage(id);
+    if (!info || !info.complete || info.claimed) return { ok: false };
+    state.album.claimed.push(id);
+    state.decor[pg.decor] = true;
+    commit();
+    return { ok: true, decor: DATA.DECOR[pg.decor] };
+  }
+
+  /* ---------- ألعاب الانتظار ---------- */
+
+  function gamesLeft(now = Date.now()) {
+    const g = state.games;
+    if (g.day !== dayKey(now)) return DATA.GAMES.DAILY_REWARDS;
+    return Math.max(0, DATA.GAMES.DAILY_REWARDS - g.rewards);
+  }
+
+  function gameReward(kind, now = Date.now()) {
+    const g = state.games;
+    const key = dayKey(now);
+    if (g.day !== key) { g.day = key; g.rewards = 0; }
+    if (g.rewards >= DATA.GAMES.DAILY_REWARDS) return 0;
+    const coins = kind === 'memory' ? DATA.GAMES.MEMORY_COINS : DATA.GAMES.QUIZ_COINS;
+    g.rewards++;
+    state.coins += coins;
+    commit();
+    return coins;
+  }
+
+  /* ---------- المناسبات ---------- */
+
+  function hijri(now) {
+    try {
+      const parts = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { day: 'numeric', month: 'numeric', year: 'numeric' }).formatToParts(new Date(now));
+      const get = t => Number(String((parts.find(x => x.type === t) || {}).value || '').replace(/\D/g, ''));
+      return { d: get('day'), m: get('month'), y: get('year') || get('relatedYear') };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function currentEvent(now = Date.now()) {
+    const h = hijri(now);
+    if (h) {
+      if ((h.m === 10 && h.d <= 3) || (h.m === 12 && h.d >= 10 && h.d <= 13)) return { ...DATA.EVENTS.eid, key: `eid-${h.y}-${h.m}` };
+      if (h.m === 9) return { ...DATA.EVENTS.ramadan, key: `ramadan-${h.y}` };
+    }
+    const d = new Date(now);
+    if ((d.getMonth() === 9 && d.getDate() >= 15) || d.getMonth() === 10) return { ...DATA.EVENTS.olive, key: `olive-${d.getFullYear()}` };
+    return null;
+  }
+
+  // تهنئة مرة واحدة لكل مناسبة، ومعها زينتها هدية
+  function eventGreeting(now = Date.now()) {
+    const ev = currentEvent(now);
+    if (!ev || state.events.seen.includes(ev.key)) return null;
+    state.events.seen.push(ev.key);
+    const gift = !(ev.decor in state.decor);
+    if (gift) state.decor[ev.decor] = true;
+    commit();
+    return { ...ev, gift: gift ? DATA.DECOR[ev.decor] : null };
   }
 
   /* ---------- الشرح التفاعلي ---------- */
@@ -826,6 +1002,8 @@ const Game = (() => {
     fulfillOrder, orderReward, canFulfill, pigeonWaiting, feedPigeon, claimLogin, removePest, fertilize,
     recipeUnlocked, canCook, cook, sellProduct, goods, stallPrice, stallSell, setCatName, catHeart, catItems,
     decorUnlocked, buyDecor, toggleDecor, currentChallenge, completeChallenge, tutorialTick, skipTutorial,
+    season, itemName, farmInfo, collectFarm, chapters, unreadChapters, readChapter, albumPage, claimAlbum,
+    gamesLeft, gameReward, currentEvent, eventGreeting,
     get weather() { return DATA.WEATHER[state.weather.type]; },
     buySeed, plantSeed, water, harvest, sell, sellAll, setRoofName,
     buyTool, installTool, unlockPlot, upgradePlot, shooBird, guardProgress,

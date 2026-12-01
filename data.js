@@ -164,11 +164,81 @@ const DATA = (() => {
         'عصير الليمون مع النعناع اسمه ليموناضة 🥤',
       ],
     },
+    cucumber: {
+      id: 'cucumber', name: 'خيار', seedPrice: 100, growMs: 4 * HOUR, sellPrice: 260, xp: 30, unlockLevel: 22, repeat: null,
+      look: { leaf: '#5fae4c', leaf2: '#45913a', edge: '#2f6a28', stem: '#4f8f3a', flower: '#ffe066', fruit: '#4f9a3a', fruitShape: 'long', shape: 'round' },
+      images: imagesFor('cucumber'),
+      facts: [
+        'الخيار تقريباً كله ماء، لذلك هو منعش جداً 💧',
+        'الخيار نبتة متسلقة، بتحب تتمسك بالخيطان 🧵',
+        'كلما قطفنا الخيار وهو صغير طلع غيره أسرع 🥒',
+      ],
+    },
+    strawberry: {
+      id: 'strawberry', name: 'فراولة', seedPrice: 150, growMs: 8 * HOUR, sellPrice: 420, xp: 45, unlockLevel: 24, repeat: null,
+      look: { leaf: '#4fae55', leaf2: '#3a8f42', edge: '#2a6a30', stem: '#4a8a40', flower: '#ffffff', fruit: '#e2384a', fruitShape: 'round', shape: 'round', fruitSize: .75 },
+      images: imagesFor('strawberry'),
+      facts: [
+        'بذور الفراولة على برّاها مش جوّاها! 🍓',
+        'الفراولة بتحب الربيع والشمس اللطيفة 🌸',
+        'الفراولة بتمد خيطان بيطلع منها نبتات جديدة 🌱',
+      ],
+    },
+    watermelon: {
+      id: 'watermelon', name: 'بطيخ', seedPrice: 300, growMs: 18 * HOUR, sellPrice: 900, xp: 80, unlockLevel: 26, repeat: null,
+      look: { leaf: '#5aa84a', leaf2: '#3f8a37', edge: '#2d6a27', stem: '#4f8f3a', flower: '#ffe066', fruit: '#3d8a3a', fruitShape: 'round', shape: 'round', fruitSize: 1.5 },
+      images: imagesFor('watermelon'),
+      facts: [
+        'البطيخ بيحب الرمل الدافي والشمس القوية ☀️',
+        'بطيخة وحدة ممكن تكون أثقل من قطة! 🍉',
+        'لما ندق على البطيخة وصوتها عميق، بتكون مستوية 🥁',
+      ],
+    },
+    fig: {
+      id: 'fig', name: 'تين', seedPrice: 700, growMs: 24 * HOUR, sellPrice: 300, xp: 50, unlockLevel: 28, repeat: { harvests: 4 },
+      look: { leaf: '#4f9a45', leaf2: '#3b7f35', edge: '#2a5f27', stem: '#7a5230', flower: '#ffffff', fruit: '#6b3a6e', fruitShape: 'oval', shape: 'round' },
+      images: imagesFor('fig'),
+      facts: [
+        'شجرة التين بتعيش سنين طويلة وبتعطي كل صيف 🌳',
+        'ورق التين كبير وعريض، بيعمل ظل حلو 🍃',
+        'التين بينأكل طازة أو مجفّف 🍯',
+      ],
+    },
+    orange: {
+      id: 'orange', name: 'برتقال', seedPrice: 900, growMs: 24 * HOUR, sellPrice: 380, xp: 60, unlockLevel: 31, repeat: { harvests: 5 },
+      look: { leaf: '#3f9a4a', leaf2: '#2e7d3a', edge: '#215c2b', stem: '#7a5230', flower: '#ffffff', fruit: '#ff9a1f', fruitShape: 'round', shape: 'round' },
+      images: imagesFor('orange'),
+      facts: [
+        'زهر البرتقال اسمه زهر الليمون، وريحته بتملا البيارة 🤍',
+        'البرتقال بيستوي بالشتا 🍊',
+        'البرتقال فيه فيتامين سي اللي بيقوّي الجسم 💪',
+      ],
+    },
+    pomegranate: {
+      id: 'pomegranate', name: 'رمان', seedPrice: 1200, growMs: 30 * HOUR, sellPrice: 480, xp: 70, unlockLevel: 34, repeat: { harvests: 5 },
+      look: { leaf: '#58a845', leaf2: '#3e8a34', edge: '#2d6a27', stem: '#7a5230', flower: '#ff6a3d', fruit: '#c8263a', fruitShape: 'round', shape: 'pointy', fruitSize: 1.1 },
+      images: imagesFor('pomegranate'),
+      facts: [
+        'حبة الرمان فيها مئات الحبات الصغيرة 🔴',
+        'الرمان بيستوي بالخريف 🍂',
+        'زهرة الرمان لونها أحمر برتقالي حلو 🌺',
+      ],
+    },
+    olive: {
+      id: 'olive', name: 'زيتون', seedPrice: 1600, growMs: 36 * HOUR, sellPrice: 560, xp: 80, unlockLevel: 37, repeat: { harvests: 6 },
+      look: { leaf: '#8fae8a', leaf2: '#6f8f6a', edge: '#4a6346', stem: '#7a5230', flower: '#fffbe6', fruit: '#4a5a2a', fruitShape: 'oval', shape: 'pointy', fruitSize: .7, leafScale: .85 },
+      images: imagesFor('olive'),
+      facts: [
+        'شجرة الزيتون ممكن تعيش مية سنة وأكثر 🫒',
+        'من الزيتون بنعمل زيت الزيتون 🫗',
+        'موسم قطف الزيتون بالخريف، والعيلة كلها بتقطف سوا 👨‍👩‍👧',
+      ],
+    },
   };
 
   return {
     SAVE_KEY: 'rooftop_save_v1',
-    SAVE_VERSION: 7,
+    SAVE_VERSION: 8,
 
     MIN, HOUR, DAY,
 
@@ -334,8 +404,13 @@ const DATA = (() => {
       zaatar: { id: 'zaatar', name: 'خلطة زعتر', icon: '🌿', vessel: '🥣', level: 8, needs: { thyme: 2 }, price: 780, action: 'mash', taps: 12 },
       sage: { id: 'sage', name: 'شاي ميرمية', icon: '☕', vessel: '🫖', level: 10, needs: { sage: 1, mint: 1 }, price: 470, action: 'stir', taps: 10 },
       lemonade: { id: 'lemonade', name: 'ليموناضة', icon: '🍋', vessel: '🫙', level: 12, needs: { lemon: 1, mint: 2 }, price: 260, action: 'squeeze', taps: 12 },
+      omelette: { id: 'omelette', name: 'عجة', icon: '🍳', vessel: '🥘', level: 4, needs: { egg: 2, mint: 1 }, price: 110, action: 'stir', taps: 8 },
+      honeytea: { id: 'honeytea', name: 'شاي بالعسل', icon: '🫖', vessel: '🫖', level: 8, needs: { honey: 1, mint: 2 }, price: 156, action: 'stir', taps: 8 },
+      jam: { id: 'jam', name: 'مربى فراولة', icon: '🍓', vessel: '🍲', level: 24, needs: { strawberry: 2, honey: 1 }, price: 1380, action: 'stir', taps: 12 },
+      cake: { id: 'cake', name: 'كيكة برتقال', icon: '🍰', vessel: '🥣', level: 31, needs: { orange: 1, egg: 2 }, price: 645, action: 'mash', taps: 12 },
+      pickles: { id: 'pickles', name: 'زيتون مكبوس', icon: '🫒', vessel: '🫙', level: 37, needs: { olive: 2 }, price: 1680, action: 'mash', taps: 12 },
     },
-    RECIPE_ORDER: ['tea', 'sauce', 'hot', 'makdous', 'zaatar', 'sage', 'lemonade'],
+    RECIPE_ORDER: ['tea', 'sauce', 'omelette', 'hot', 'makdous', 'honeytea', 'zaatar', 'sage', 'lemonade', 'jam', 'cake', 'pickles'],
     COOK_ACTIONS: {
       stir: { icon: '🥄', label: 'حرّك' },
       mash: { icon: '🥣', label: 'اهرس' },
@@ -382,8 +457,25 @@ const DATA = (() => {
       sunflower: { id: 'sunflower', name: 'عبّاد شمس', icon: '🌻', challenge: true, html: '🌻', spot: 'left:53%;top:-18px;font-size:22px' },
       medal: { id: 'medal', name: 'وسام المزارع', icon: '🏅', challenge: true, html: '🏅', spot: 'left:38%;top:-18px;font-size:22px' },
       teaset: { id: 'teaset', name: 'طقم شاي', icon: '🍵', challenge: true, html: '🍵', spot: 'left:33%;top:42px;font-size:20px' },
+      pond: { id: 'pond', name: 'بركة سمك', icon: '🐠', price: 1600, level: 23, html: '🐠', spot: 'left:57%;top:62px;font-size:20px' },
+      dovecote: { id: 'dovecote', name: 'برج حمام', icon: '🕊️', price: 1800, level: 27, html: '🕊️', spot: 'left:84%;top:-150px;font-size:26px' },
+      jar: { id: 'jar', name: 'جرة فخار', icon: '🏺', price: 2000, level: 29, html: '🏺', spot: 'left:72%;top:-22px;font-size:22px' },
+      sundial: { id: 'sundial', name: 'ساعة شمسية', icon: '🕰️', price: 2300, level: 32, html: '🕰️', spot: 'left:48%;top:56px;font-size:20px' },
+      bench: { id: 'bench', name: 'مصطبة حجر', icon: '🪨', price: 2600, level: 35, html: '🪨🪨', spot: 'left:40%;top:-18px;font-size:16px' },
+      wheel: { id: 'wheel', name: 'دولاب هوا', icon: '🎡', price: 3000, level: 38, html: '🎡', spot: 'left:12%;top:-150px;font-size:30px' },
+      stars: { id: 'stars', name: 'نجوم مضيئة', icon: '✨', price: 3400, level: 39, html: '✨⭐✨', spot: 'left:52%;top:-160px;font-size:16px' },
+      // جوائز دفتر المزارع (لا تُشترى)
+      greenhouse: { id: 'greenhouse', name: 'بيت زجاجي صغير', icon: '🪴', album: true, html: '🪴', spot: 'left:20%;top:58px;font-size:24px' },
+      oven: { id: 'oven', name: 'فرن طابون', icon: '🍞', album: true, html: '🍞', spot: 'left:62%;top:58px;font-size:22px' },
+      rainbow: { id: 'rainbow', name: 'قوس قزح', icon: '🌈', album: true, html: '🌈', spot: 'left:62%;top:-175px;font-size:44px' },
+      // زينة المناسبات: هدية وقت المناسبة، وبتنشرى أي وقت بالسنة
+      crescent: { id: 'crescent', name: 'هلال وفانوس رمضان', icon: '🌙', price: 250, level: 1, html: '🌙🏮', spot: 'left:20%;top:-160px;font-size:26px' },
+      balloons: { id: 'balloons', name: 'بالونات العيد', icon: '🎈', price: 250, level: 1, html: '🎈🎈🎈', spot: 'left:80%;top:-58px;font-size:20px' },
+      olivebasket: { id: 'olivebasket', name: 'سلة زيتون', icon: '🧺', price: 250, level: 1, html: '🧺', spot: 'left:52%;top:34px;font-size:22px' },
     },
-    DECOR_ORDER: ['pots', 'flags', 'chairs', 'lanterns', 'lights', 'rug', 'birdhouse', 'vine', 'fountain', 'telescope', 'kite', 'seedling', 'sunflower', 'medal', 'teaset'],
+    DECOR_ORDER: ['pots', 'flags', 'chairs', 'lanterns', 'lights', 'rug', 'birdhouse', 'vine', 'fountain', 'telescope', 'kite',
+      'pond', 'dovecote', 'jar', 'sundial', 'bench', 'wheel', 'stars', 'crescent', 'balloons', 'olivebasket',
+      'seedling', 'sunflower', 'medal', 'teaset', 'greenhouse', 'oven', 'rainbow'],
 
     // تحدي الواقع الأسبوعي (اختياري): يؤكده الأهل، والجائزة قطعة زينة خاصة
     CHALLENGES: [
@@ -393,18 +485,94 @@ const DATA = (() => {
       { id: 'tea', text: 'اعمل شاي نعناع مع أهلك', decor: 'teaset' },
     ],
 
+    // الفصول حسب تاريخ الجهاز: كل نبتة بتكبر أسرع بموسمها (بدون أي إبطاء خارج موسمها)
+    SEASONS: {
+      spring: { id: 'spring', name: 'الربيع', icon: '🌸' },
+      summer: { id: 'summer', name: 'الصيف', icon: '☀️' },
+      autumn: { id: 'autumn', name: 'الخريف', icon: '🍂' },
+      winter: { id: 'winter', name: 'الشتاء', icon: '❄️' },
+    },
+    SEASON_BOOST: 1.15,
+    PLANT_SEASON: {
+      mint: 'spring', basil: 'summer', tomato: 'summer', pepper: 'summer', eggplant: 'summer', thyme: 'spring', sage: 'winter',
+      lemon: 'winter', cucumber: 'summer', strawberry: 'spring', watermelon: 'summer', fig: 'summer', orange: 'winter',
+      pomegranate: 'autumn', olive: 'autumn',
+    },
+
+    // الخم والخلية: بينتجوا لحالهم، والعش بيمتلي ويوقف بدون أي خسارة
+    FARM: {
+      coop: { id: 'coop', name: 'خم الجاج', icon: '🐔', level: 4, good: 'egg', everyMs: 4 * HOUR, cap: 3 },
+      hive: { id: 'hive', name: 'خلية النحل', icon: '🐝', level: 8, good: 'honey', everyMs: 6 * HOUR, cap: 2 },
+    },
+    FARM_ORDER: ['coop', 'hive'],
+
+    // بضائع غير النباتات: منتجات الحيوانات، والنباتات الملوّنة اللي بيكتشفها النحل
+    EXTRA_GOODS: {
+      egg: { id: 'egg', name: 'بيضة', icon: '🥚', price: 25 },
+      honey: { id: 'honey', name: 'عسل', icon: '🍯', price: 80 },
+      tomato_gold: { id: 'tomato_gold', name: 'بندورة صفرا', base: 'tomato', look: { fruit: '#ffc83d' }, price: 90 },
+      mint_lemon: { id: 'mint_lemon', name: 'نعناع ليموني', base: 'mint', look: { leaf: '#c5e05a', leaf2: '#9cc23a' }, price: 24 },
+      pepper_purple: { id: 'pepper_purple', name: 'فلفل بنفسجي', base: 'pepper', look: { fruit: '#7b3fbf' }, price: 180 },
+      strawberry_white: { id: 'strawberry_white', name: 'فراولة بيضا', base: 'strawberry', look: { fruit: '#fff3e6' }, price: 840 },
+      melon_yellow: { id: 'melon_yellow', name: 'بطيخ أصفر', base: 'watermelon', look: { fruit: '#e8d24a' }, price: 1800 },
+    },
+    EXTRA_ORDER: ['egg', 'honey', 'tomato_gold', 'mint_lemon', 'pepper_purple', 'strawberry_white', 'melon_yellow'],
+
+    // التلقيح: إذا في خلية، وحصدت النبتة a وجنبها النبتة b، بتطلع النسخة الملوّنة (نتيجة ثابتة)
+    HYBRIDS: [
+      { a: 'tomato', b: 'basil', result: 'tomato_gold' },
+      { a: 'mint', b: 'lemon', result: 'mint_lemon' },
+      { a: 'pepper', b: 'eggplant', result: 'pepper_purple' },
+      { a: 'strawberry', b: 'mint', result: 'strawberry_white' },
+      { a: 'watermelon', b: 'cucumber', result: 'melon_yellow' },
+    ],
+
+    // قصة الجدّة: فصول قصيرة بتنفتح مع المستويات
+    STORY: [
+      { level: 1, icon: '👵', title: 'البذرة الأولى', coins: 20, text: 'ستّي وهي صغيرة كان عندها بستان ورا البيت. أول شي زرعته كان نعناع، وكانت تسقيه كل صبح بإبريق صغير. قالتلي: كل بستان كبير بيبلّش ببذرة وحدة 🌱' },
+      { level: 5, icon: '🐔', title: 'زعتورة الجاجة', coins: 30, text: 'كان عند ستّي جاجة اسمها زعتورة. كل يوم بتبيض بيضة وبتصيح فرحانة. ستّي كانت تقول: اللي بيعتني بالجاج، الجاج بيعتني فيه 🥚' },
+      { level: 10, icon: '🐝', title: 'النحلة الشاطرة', coins: 40, text: 'مرة ستّي شافت نحلة طايرة من زهرة لزهرة. حكتلي إن النحل بينقل حبوب اللقاح، وهيك الزهور بتصير ثمار. من يومها صارت تزرع أنواع مختلفة جنب بعض 🌼' },
+      { level: 15, icon: '🌧️', title: 'سنة المطر', coins: 50, text: 'بسنة من السنين نزل مطر كثير والبستان صار أخضر أخضر. ستّي وولاد الحارة جمعوا مي المطر بجرار فخار، وسقوا فيها كل الصيف 🏺' },
+      { level: 21, icon: '🍊', title: 'البيارة', coins: 60, text: 'ستّي حكتلي عن بيارة برتقال قريبة من البحر. ريحة الزهر كانت تملا الطريق، والناس يقطفوا ويغنوا مع بعض 🍊' },
+      { level: 25, icon: '🎵', title: 'غنية القطاف', coins: 70, text: 'وقت القطاف كانوا يغنوا سوا، والشغل يخلص بسرعة. ستّي كانت تقول: الشغل مع الجماعة أحلى وأسهل 🤝' },
+      { level: 30, icon: '🌊', title: 'الساحل', coins: 80, text: 'على الساحل كانوا يزرعوا البطيخ بالرمل. البطيخ بيحب الشمس والرمل الدافي، وبيكبر كبير كبير 🍉' },
+      { level: 33, icon: '🫒', title: 'الزيتونة العتيقة', coins: 90, text: 'بنص بستان ستّي كان في شجرة زيتون عمرها أكثر من مية سنة. كل خريف كانت العيلة كلها تجتمع تحتها وتقطف الزيتون 🫒' },
+      { level: 36, icon: '💌', title: 'رسالة من ستّي', coins: 100, text: 'ستّي بعتتلي رسالة مع الحمام الزاجل: شايفة سطحك صار بستان حلو. افتكر دايماً إن النبتة بتكبر بالصبر والمحبة 💚' },
+      { level: 40, icon: '🏡', title: 'بستان على السطح', coins: 150, text: 'أخيراً ستّي طلعت على سطحي وشافت كل شي. ضحكت وقالت: هلّق صار عندك بستاني، بس على السطح! وزرعنا سوا بذرة جديدة 🌱' },
+    ],
+
+    // دفتر المزارع: كل صفحة بتكمل بتعطي زينة خاصة
+    ALBUM_PAGES: [
+      { id: 'plants', name: 'النباتات', icon: '🌿', decor: 'greenhouse' },
+      { id: 'kitchen', name: 'المطبخ', icon: '🍳', decor: 'oven' },
+      { id: 'discover', name: 'الاكتشافات', icon: '🐝', decor: 'rainbow' },
+    ],
+
+    // ألعاب الانتظار: جوائز ثابتة، وعدد محدود من الجوائز باليوم (اللعب نفسه مفتوح)
+    GAMES: { MEMORY_COINS: 15, QUIZ_COINS: 5, DAILY_REWARDS: 3 },
+
+    // المناسبات: زينة وتهنئة. زينتها بتضل بالمتجر طول السنة، فما في شي بيفوت الطفل
+    EVENTS: {
+      ramadan: { id: 'ramadan', name: 'رمضان كريم', icon: '🌙', decor: 'crescent', text: 'رمضان كريم! زيّنا السطح بالهلال والفوانيس 🌙✨' },
+      eid: { id: 'eid', name: 'عيد مبارك', icon: '🎈', decor: 'balloons', text: 'عيدكم مبارك! هاي بالونات العيد لسطحك 🎈' },
+      olive: { id: 'olive', name: 'موسم الزيتون', icon: '🫒', decor: 'olivebasket', text: 'إجا موسم قطف الزيتون! هاي سلة زيتون لسطحك 🫒' },
+    },
+
     // خريطة المراحل
-    MAP_LEVELS: 20,
+    MAP_LEVELS: 40,
     MAP_ZONES: [
       { from: 1, name: 'حارتنا', top: '#dff2c9', bottom: '#f6ecd3', deco: ['🏠', '🌳', '🐈', '🏡', '🌼', '🚲'] },
       { from: 6, name: 'سوق الخضار', top: '#ffe9bf', bottom: '#dff2c9', deco: ['🧺', '🍉', '🛒', '🌻', '🥕', '⛱️'] },
       { from: 11, name: 'كروم الزيتون', top: '#d2ebb8', bottom: '#ffe9bf', deco: ['🫒', '🌳', '🐑', '🍇', '🌾', '🐓'] },
       { from: 16, name: 'جبل الزعتر', top: '#d8edf8', bottom: '#d2ebb8', deco: ['⛰️', '🌲', '🦋', '☁️', '🐐', '🌿'] },
+      { from: 21, name: 'البيارة', top: '#ffe2b0', bottom: '#d8edf8', deco: ['🍊', '🌳', '🐝', '🌼', '🧺', '🌿'] },
+      { from: 31, name: 'الساحل', top: '#bfe6f5', bottom: '#ffe2b0', deco: ['🌊', '🐚', '🍉', '⛵', '🦀', '☀️'] },
     ],
 
     ART: { useImages: false },
 
     PLANTS,
-    PLANT_ORDER: ['mint', 'basil', 'tomato', 'pepper', 'eggplant', 'thyme', 'sage', 'lemon'],
+    PLANT_ORDER: ['mint', 'basil', 'tomato', 'pepper', 'eggplant', 'thyme', 'sage', 'lemon',
+      'cucumber', 'strawberry', 'watermelon', 'fig', 'orange', 'pomegranate', 'olive'],
   };
 })();

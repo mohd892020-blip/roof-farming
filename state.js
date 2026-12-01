@@ -30,8 +30,13 @@ const SaveStore = (() => {
       decor: {},               // الزينة المملوكة: { decorId: ظاهرة أم مخفية }
       challenge: { done: [], lastWeek: '' }, // تحديات الواقع
       tutorial: { step: 'plant', plot: -1 }, // plant ← water ← wait ← harvest ← sell ← done
+      farm: {},                // الخم والخلية: { id: { stock, since } }
+      story: { read: [] },     // فصول قصة الجدّة المقروءة
+      album: { claimed: [] },  // صفحات دفتر المزارع اللي أخذنا جائزتها
+      games: { day: '', rewards: 0 },
+      events: { seen: [] },    // المناسبات اللي انعرضت تهنئتها
       plots,
-      stats: { harvested: {}, sold: 0, earned: 0, birdsShooed: 0, quickUsed: 0, cooked: 0, stallSold: 0 },
+      stats: { harvested: {}, sold: 0, earned: 0, birdsShooed: 0, quickUsed: 0, cooked: 0, stallSold: 0, cookedBy: {}, discovered: {} },
       parent: freshParent(),   // إعدادات الأهل
       playLog: {},             // وقت اللعب الفعلي: { 'YYYY-MM-DD': ms }
       weather: { day: '', type: 'sunny', rained: [] }, // طقس اليوم، والأحواض التي سقاها المطر
@@ -85,6 +90,19 @@ const SaveStore = (() => {
       plot: Number.isInteger(tut.plot) ? tut.plot : -1,
     };
     s.stats = { ...base.stats, ...(s.stats || {}) };
+    s.stats.cookedBy = cleanCounts(s.stats.cookedBy);
+    s.stats.discovered = s.stats.discovered && typeof s.stats.discovered === 'object' ? s.stats.discovered : {};
+    const farm = {};
+    for (const id of DATA.FARM_ORDER) {
+      const f = s.farm && s.farm[id];
+      if (f && typeof f === 'object') farm[id] = { stock: Math.min(DATA.FARM[id].cap, safeInt(f.stock, 0)), since: Number.isFinite(f.since) ? f.since : now };
+    }
+    s.farm = farm;
+    const ints = a => (Array.isArray(a) ? a.filter(Number.isInteger) : []);
+    s.story = { read: ints(s.story && s.story.read) };
+    s.album = { claimed: (s.album && Array.isArray(s.album.claimed) ? s.album.claimed : []).filter(id => DATA.ALBUM_PAGES.some(pg => pg.id === id)) };
+    s.games = { day: s.games && typeof s.games.day === 'string' ? s.games.day : '', rewards: safeInt(s.games && s.games.rewards, 0) };
+    s.events = { seen: (s.events && Array.isArray(s.events.seen) ? s.events.seen : []).filter(k => typeof k === 'string') };
     if (typeof s.roofName !== 'string') s.roofName = '';
     s.parent = cleanParent(s.parent);
     s.playLog = cleanCounts(s.playLog);
@@ -176,6 +194,7 @@ const SaveStore = (() => {
     }
     // v6 → v7: الزينة والتحديات والشرح. اللاعب الحالي لا يعيد الشرح
     if (v < 7) d.tutorial = { step: 'done', plot: -1 };
+    // v7 → v8: نباتات ومستويات جديدة، الخم والخلية، القصة، الدفتر، الألعاب، المناسبات (قيم افتراضية)
     return normalize(d, now);
   }
 

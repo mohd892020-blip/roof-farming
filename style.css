@@ -1615,3 +1615,147 @@ button {
   filter: drop-shadow(0 2px 2px rgba(0,0,0,.3));
   transition: transform .35s ease;
 }
+
+/* ---------- أزرار الدفتر والخم ---------- */
+.sun { top: 84px; left: 70px; }
+.book-btn, .farm-btn {
+  position: absolute;
+  z-index: 6;
+  width: 48px; height: 48px;
+  border-radius: 50%;
+  background: rgba(255, 248, 236, .9);
+  border: 3px solid #fff;
+  box-shadow: 0 3px 0 rgba(0,0,0,.12);
+  font-size: 24px;
+  line-height: 1;
+}
+.book-btn { top: 66px; left: 12px; }
+.farm-btn { top: 6px; left: 90px; width: 54px; height: 54px; font-size: 28px; }
+.book-btn .badge, .farm-btn .badge { top: -6px; left: -6px; }
+.night .book-btn { background: rgba(40, 50, 100, .8); border-color: rgba(255,255,255,.4); }
+.emoji-ic { display: grid; place-items: center; width: 100%; height: 100%; font-size: 30px; line-height: 1; }
+.in-season { color: var(--green-dark); }
+
+/* ---------- الخم والخلية ---------- */
+.farm-card {
+  margin-bottom: 14px;
+  padding: 14px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 4px 0 #ead7b8;
+  text-align: center;
+}
+.farm-card h3 { margin: 0 0 8px; font-size: 20px; font-weight: 800; }
+.farm-card.locked { opacity: .6; }
+.farm-scene {
+  position: relative;
+  height: 130px;
+  margin-bottom: 8px;
+  border-radius: 16px;
+  overflow: hidden;
+}
+.coop-scene { background: linear-gradient(#cfeaf7 0 45%, #e9d6a5 45%); }
+.hive-scene { background: linear-gradient(#cfeaf7 0 45%, #bfe0a0 45%); }
+.hen { position: absolute; bottom: 30px; font-size: 34px; cursor: pointer; animation: henWalk 6s ease-in-out infinite; }
+.hen.h1 { left: 12%; }
+.hen.h2 { left: 42%; animation-delay: -2s; }
+.hen.h3 { left: 70%; font-size: 26px; animation-delay: -4s; }
+.hen.pop { animation: pop .4s ease; }
+.nest {
+  position: absolute;
+  left: 50%; bottom: 6px;
+  transform: translateX(-50%);
+  min-width: 90px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #b9824a;
+  border: 3px solid #8a5a2b;
+  font-size: 20px;
+}
+.nest-empty { font-size: 13px; font-weight: 800; color: #fff3dc; }
+.hive-box { position: absolute; left: 50%; top: 18px; transform: translateX(-50%); font-size: 46px; }
+.bee { position: absolute; font-size: 18px; animation: beeFly 4s ease-in-out infinite; }
+.bee.b1 { top: 16px; left: 18%; }
+.bee.b2 { top: 40px; left: 70%; animation-delay: -1.3s; }
+.bee.b3 { top: 10px; left: 58%; animation-delay: -2.6s; }
+.farm-note { margin: 0 0 10px; font-size: 16px; font-weight: 800; color: var(--ink-soft); line-height: 1.6; }
+.farm-note small { font-size: 13px; font-weight: 700; }
+.farm-tip { margin: 10px 0 0; font-size: 14px; font-weight: 700; color: var(--ink-soft); line-height: 1.7; }
+.farm-tip b { display: block; color: var(--green-dark); }
+
+/* ---------- دفتر المزارع ---------- */
+.story-page { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 10px 6px; text-align: center; }
+.story-icon { font-size: 80px; line-height: 1.1; animation: pop .5s ease; }
+.story-page h3 { margin: 0; font-size: 24px; font-weight: 800; }
+.story-page p {
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: #fff8e8;
+  border: 2px dashed #e3cfac;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.9;
+}
+.album-page { margin-bottom: 16px; padding: 12px; border-radius: 18px; background: #fff; box-shadow: 0 3px 0 #ead7b8; }
+.album-page h3 { margin: 0 0 10px; font-size: 18px; font-weight: 800; }
+.album-page h3 small { color: var(--green-dark); }
+.stickers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.sticker {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 6px 2px;
+  border-radius: 12px;
+  background: #f3ece0;
+  font-size: 11px;
+  font-weight: 800;
+  color: #a8987f;
+  text-align: center;
+}
+.sticker.got { background: #eef8e8; color: var(--ink); }
+.st-ic { width: 40px; height: 40px; display: grid; place-items: center; font-size: 28px; }
+.st-ic svg { width: 100%; height: 100%; }
+.album-prize { margin: 10px 0 0; font-size: 14px; font-weight: 800; color: var(--ink-soft); }
+.album-prize.done { color: var(--green-dark); }
+.album-page .btn.big { margin-top: 10px; }
+.game-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; font-size: 16px; }
+.memory-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.mem-card {
+  aspect-ratio: 1;
+  display: grid; place-items: center;
+  border-radius: 16px;
+  background: linear-gradient(var(--wood-light), var(--wood));
+  box-shadow: 0 4px 0 var(--wood-dark);
+  font-size: 30px;
+  transition: transform .2s;
+}
+.mem-card.open { background: #fff; box-shadow: 0 4px 0 #dccbaa; }
+.mem-card.done { background: #eef8e8; }
+.mem-card svg { width: 80%; height: 80%; }
+.game-win { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; text-align: center; font-size: 19px; font-weight: 800; }
+.quiz-q {
+  padding: 16px;
+  border-radius: 18px;
+  background: #fff8e8;
+  border: 2px dashed #e3cfac;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.8;
+  text-align: center;
+}
+.quiz-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+.quiz-opt {
+  display: flex; flex-direction: column; align-items: center;
+  min-height: 110px;
+  padding: 8px 4px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 4px 0 #dccbaa;
+  font-size: 15px;
+  font-weight: 800;
+}
+.quiz-opt svg { width: 56px; height: 56px; }
+.quiz-opt.right { background: #dff3d2; box-shadow: 0 4px 0 var(--green-dark); }
+.quiz-opt.wrong { background: #fde3df; }
+
+@keyframes henWalk { 0%, 100% { transform: translateX(0) scaleX(1); } 45% { transform: translateX(30px) scaleX(1); } 50% { transform: translateX(30px) scaleX(-1); } 95% { transform: translateX(0) scaleX(-1); } }
+@keyframes beeFly { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(22px, -8px); } 50% { transform: translate(40px, 6px); } 75% { transform: translate(14px, 10px); } }

@@ -12,7 +12,7 @@ const Stall = (() => {
   let served = 0;
   let busy = false;
 
-  const iconOf = g => (g.kind === 'crop' ? UI.Art.icon(DATA.PLANTS[g.id]) : DATA.RECIPES[g.id].icon);
+  const iconOf = g => (g.kind === 'crop' ? UI.itemIcon(g.id) : DATA.RECIPES[g.id].icon);
 
   function show() {
     isOpen = true;
