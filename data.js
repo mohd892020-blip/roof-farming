@@ -186,7 +186,7 @@ const DATA = (() => {
     },
     watermelon: {
       id: 'watermelon', name: 'بطيخ', seedPrice: 300, growMs: 18 * HOUR, sellPrice: 900, xp: 80, unlockLevel: 26, repeat: null,
-      look: { leaf: '#5aa84a', leaf2: '#3f8a37', edge: '#2d6a27', stem: '#4f8f3a', flower: '#ffe066', fruit: '#3d8a3a', fruitShape: 'round', shape: 'round', fruitSize: 1.5 },
+      look: { leaf: '#5aa84a', leaf2: '#3f8a37', edge: '#2d6a27', stem: '#4f8f3a', flower: '#ffe066', fruit: '#4caf50', stripe: '#24652a', ground: true, shape: 'round' },
       images: imagesFor('watermelon'),
       facts: [
         'البطيخ بيحب الرمل الدافي والشمس القوية ☀️',
@@ -216,7 +216,7 @@ const DATA = (() => {
     },
     pomegranate: {
       id: 'pomegranate', name: 'رمان', seedPrice: 1200, growMs: 30 * HOUR, sellPrice: 480, xp: 70, unlockLevel: 34, repeat: { harvests: 5 },
-      look: { leaf: '#58a845', leaf2: '#3e8a34', edge: '#2d6a27', stem: '#7a5230', flower: '#ff6a3d', fruit: '#c8263a', fruitShape: 'round', shape: 'pointy', fruitSize: 1.1 },
+      look: { leaf: '#58a845', leaf2: '#3e8a34', edge: '#2d6a27', stem: '#7a5230', flower: '#ff6a3d', fruit: '#c8263a', fruitShape: 'crown', shape: 'pointy', fruitSize: 1.1 },
       images: imagesFor('pomegranate'),
       facts: [
         'حبة الرمان فيها مئات الحبات الصغيرة 🔴',

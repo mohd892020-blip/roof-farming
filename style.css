@@ -1759,3 +1759,7 @@ button {
 
 @keyframes henWalk { 0%, 100% { transform: translateX(0) scaleX(1); } 45% { transform: translateX(30px) scaleX(1); } 50% { transform: translateX(30px) scaleX(-1); } 95% { transform: translateX(0) scaleX(-1); } }
 @keyframes beeFly { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(22px, -8px); } 50% { transform: translate(40px, 6px); } 75% { transform: translate(14px, 10px); } }
+
+/* زر الخم بعمود الأزرار عاليسار، تحت زر الدفتر */
+.farm-btn { top: 120px; left: 12px; width: 48px; height: 48px; font-size: 24px; }
+.night .farm-btn { background: rgba(40, 50, 100, .8); border-color: rgba(255,255,255,.4); }

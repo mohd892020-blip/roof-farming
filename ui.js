@@ -42,6 +42,12 @@ const UI = (() => {
       return petals + `<circle cx="${x}" cy="${y}" r="${r * .55}" fill="#f6a821"/>`;
     }
     function fruit(L, x, y, r) {
+      // الرمان: ثمرة مدوّرة فوقها تاج صغير
+      if (L.fruitShape === 'crown') {
+        return `<circle cx="${x}" cy="${y}" r="${r}" fill="${L.fruit}" stroke="rgba(0,0,0,.2)" stroke-width="1"/>` +
+          `<ellipse cx="${x - r * .35}" cy="${y - r * .35}" rx="${r * .3}" ry="${r * .2}" fill="#fff" opacity=".5"/>` +
+          `<path d="M${x - 3.5} ${y - r + 1.5} L${x - 2.5} ${y - r - 3} L${x - .8} ${y - r} L${x} ${y - r - 3.5} L${x + .8} ${y - r} L${x + 2.5} ${y - r - 3} L${x + 3.5} ${y - r + 1.5}Z" fill="${L.fruit}" stroke="rgba(0,0,0,.25)" stroke-width=".8"/>`;
+      }
       if (L.fruitShape === 'long') {
         return `<g transform="rotate(12 ${x} ${y})">` +
           `<ellipse cx="${x}" cy="${y + r * .5}" rx="${r * .55}" ry="${r * 1.35}" fill="${L.fruit}" stroke="rgba(0,0,0,.18)" stroke-width="1"/>` +
@@ -65,7 +71,24 @@ const UI = (() => {
       return mound + stem(L, 'M50 95 Q49 86 50 76') +
         leaves(L, [[50, 81, -58, 15, 0], [50, 81, 58, 15, 1], [50, 77, 0, 10, 0]]);
     }
+    // نباتات بتمد على الأرض (البطيخ): ورق ممدود وثمار كبيرة مخططة
+    function groundVine(L, ripe) {
+      let s = '<ellipse cx="50" cy="95" rx="34" ry="5" fill="#3f2210" opacity=".4"/>' +
+        stem(L, 'M16 91 Q50 80 86 91', 2.6) +
+        leaves(L, [[20, 91, -100, 15, 0], [33, 87, -70, 17, 1], [67, 87, 70, 17, 0], [82, 91, 100, 15, 1], [50, 81, -8, 15, 0], [43, 84, -40, 12, 1], [58, 83, 40, 12, 1]]);
+      if (!ripe) return s + [[30, 80], [70, 80], [50, 70]].map(([x, y]) => flower(L, x, y, 3)).join('');
+      for (const [x, y, r] of [[36, 84, 11], [65, 86, 9]]) {
+        s += `<ellipse cx="${x}" cy="${y}" rx="${r * 1.25}" ry="${r}" fill="${L.fruit}" stroke="rgba(0,0,0,.2)" stroke-width="1"/>`;
+        for (let k = -2; k <= 2; k++) {
+          s += `<path d="M${x + k * r * .42} ${y - r + 1} Q${x + k * r * .58} ${y} ${x + k * r * .42} ${y + r - 1}" stroke="${L.stripe}" stroke-width="1.8" fill="none" opacity=".75"/>`;
+        }
+        s += `<ellipse cx="${x - r * .4}" cy="${y - r * .45}" rx="${r * .35}" ry="${r * .18}" fill="#fff" opacity=".35"/>`;
+      }
+      return s;
+    }
+
     function stage2(L) {
+      if (L.ground) return groundVine(L, false);
       let s = mound +
         stem(L, 'M50 96 Q48 75 50 50') + stem(L, 'M50 80 Q40 72 36 62', 2.4) + stem(L, 'M50 74 Q60 66 64 58', 2.4) +
         leaves(L, [
@@ -77,6 +100,7 @@ const UI = (() => {
       return s;
     }
     function stage3(L) {
+      if (L.ground) return groundVine(L, true);
       let s = '<ellipse cx="50" cy="95" rx="26" ry="5.5" fill="#3f2210" opacity=".45"/>' +
         stem(L, 'M50 96 Q50 70 50 38', 3.6) + stem(L, 'M50 88 Q36 76 28 54', 2.8) + stem(L, 'M50 84 Q66 72 72 50', 2.8) +
         leaves(L, [
