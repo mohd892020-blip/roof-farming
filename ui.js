@@ -883,6 +883,7 @@ const UI = (() => {
     else if (sheet.kind === 'upgrade') renderUpgradeSheet();
     else if (sheet.kind === 'orders') renderOrdersSheet();
     el.sheetBody.scrollTop = scroll;
+    sheetKey = sheetStateKey(); // بصمة اللي انرسم، حتى ما ينعاد رسمه بلا تغيير
   }
 
   // البذور المفتوحة + ما عندك منها + أول بذرة مقفلة (للتشويق)

@@ -232,9 +232,16 @@ const SaveStore = (() => {
     return b;
   }
 
+  // النسخة السليمة بتتحدّث كل دقيقتين وقت اللعب، حتى ما يضيع تقدّم الجلسة لو خرب الحفظ
+  let lastBackup = 0;
   function save(state) {
     try {
-      localStorage.setItem(DATA.SAVE_KEY, JSON.stringify(state));
+      const json = JSON.stringify(state);
+      localStorage.setItem(DATA.SAVE_KEY, json);
+      if (Date.now() - lastBackup > 2 * DATA.MIN) {
+        lastBackup = Date.now();
+        write(BACKUP_KEY, json);
+      }
       return true;
     } catch (e) {
       console.warn('تعذّر الحفظ', e);
