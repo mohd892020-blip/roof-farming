@@ -1522,9 +1522,9 @@ const UI = (() => {
     Sound.init();
     const saveFailedMsg = () => toast('ما قدرنا نحفظ اللعبة على هالجهاز 😕 خلّي أهلك يشيّكوا المساحة', 5000);
     Game.on('saveFailed', saveFailedMsg);
-    if (Game.saveFailed) saveFailedMsg(); // الحفظ الأول بيصير قبل ما نسمع للحدث
     if (SaveStore.recovered === 'backup') toast('صار خلل بالحفظ، ورجّعنا آخر نسخة سليمة 💚', 5000);
     else if (SaveStore.recovered === 'broken') toast('صار خلل بالحفظ، فبلّشنا سطح جديد. الحفظ القديم محفوظ بنسخة جانبية', 6000);
+    if (Game.saveFailed) saveFailedMsg(); // الحفظ الأول بيصير قبل ما نسمع للحدث، وتحذيره أهم فبيطلع آخر واحد
     // نطلب من المتصفح ما يمسح بيانات اللعبة لحاله
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
     Farm.init();

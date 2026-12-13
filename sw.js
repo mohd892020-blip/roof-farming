@@ -8,7 +8,7 @@
    عند إضافة ملف جديد للعبة: أضفه إلى SHELL وارفع رقم CACHE.
    ========================================================= */
 
-const CACHE = 'sathi-v4';
+const CACHE = 'sathi-v5';
 const SHELL = [
   './',
   'index.html',
@@ -60,7 +60,7 @@ function fromCache(cache, req) {
 }
 
 function navigate(e) {
-  return caches.open(CACHE).then(cache => withTimeout(fetch(e.request, { cache: 'no-cache' }), 4000).then(res => {
+  return caches.open(CACHE).then(cache => withTimeout(fetch(new Request(e.request.url, { cache: 'no-cache' })), 4000).then(res => {
     if (res.ok) cache.put('index.html', res.clone());
     sources.set(e.resultingClientId, 'net');
     return res;
@@ -77,7 +77,8 @@ function asset(e) {
       return fromCache(cache, req).then(hit => hit || fetch(req));
     }
     // الصفحة من الشبكة: الملف من الشبكة كمان (بدون كاش المتصفح القديم).
-    // إذا تأخر كثير أو ما في إنترنت، منرجع للمحفوظ حتى ما تعلق اللعبة على التحميل
+    // إذا تأخر كثير أو ما في إنترنت، منرجع للمحفوظ حتى ما تعلق اللعبة على التحميل.
+    // (نادر: على نت ضعيف كثير بعد تحديث ممكن ملف قديم يختلط مع جديد مرة وحدة، وهاد أهون من التعليق)
     const net = fetch(req, { cache: 'no-cache' }).then(res => {
       if (res.ok) cache.put(req, res.clone());
       return res;
