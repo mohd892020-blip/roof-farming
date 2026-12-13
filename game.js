@@ -86,36 +86,44 @@ const Game = (() => {
   let idleGrandma = false;
   function setIdle(v) { idle = !!v; }
 
-  // إرجاع الساعة: رجعة صغيرة بتجمّد الوقت لحد ما الساعة تلحق، حتى ما ينربح وقت بالتقديم والترجيع.
-  // رجعة كبيرة (أكثر من يومين، غالباً تصليح ساعة غلط) بتقبل مرة كل 7 تعبئات طاقة بالكثير
+  // إرجاع الساعة: رجعة صغيرة (أقل من يومين) بتجمّد الوقت لحد ما الساعة تلحق،
+  // حتى ما ينربح وقت بالتقديم والترجيع بكم ساعة. رجعة كبيرة (غالباً تصليح ساعة كانت غلط)
+  // بتنقبل فوراً، ومواعيد الهدايا اليومية بترجع لليوم الحالي بدون ما ينعطى شي هلّق.
+  // هيك ما في تجميد طويل أبداً. منع الغش بالساعة كلياً مش ممكن بلعبة بتشتغل بدون إنترنت
   const CLOCK_FIX = 2 * DATA.DAY;
-  let resetTickAt = -1;
-  const clockResetAllowed = now => resetTickAt === now || state.clock.refills - state.clock.lastReset >= 7;
-  function noteClockReset(now) {
-    if (resetTickAt === now) return;
-    state.clock.lastReset = state.clock.refills;
-    resetTickAt = now;
+
+  function acceptClockFix(now) {
+    const key = dayKey(now);
+    state.lastSeen = now;
+    if (state.energyDay > key) state.energyDay = key;
+    if (state.weather.day > key) state.weather.day = key;
+    if (state.login.lastDay > key) state.login.lastDay = key;
+    if (state.pigeon.lastFedDay > key) state.pigeon.lastFedDay = key;
+    if (state.games.day > key) state.games.day = key;
+    if (state.cat.day > key) state.cat.day = key;
+    for (const id of Object.keys(state.farm)) if (state.farm[id].since > now) state.farm[id].since = now;
+    markDirty();
   }
 
   function tick(now) {
+    if (state.lastSeen - now > CLOCK_FIX) acceptClockFix(now);
     refreshEnergy(now);
     refreshDay(now);
     farmTick(now);
     let dt = now - state.lastSeen;
     if (!Number.isFinite(dt) || dt < 0) {
-      if (!Number.isFinite(state.lastSeen) || (-dt > CLOCK_FIX && clockResetAllowed(now))) {
-        state.lastSeen = now;
-        noteClockReset(now);
-      }
+      if (!Number.isFinite(state.lastSeen)) state.lastSeen = now;
       clearBirds();
       markDirty();
       return;
     }
     if (dt === 0) return;
-    if (dt > DATA.GRANDMA_AFTER) grandmaVisit();
+    // الجدّة مرة وحدة بس، سواء الغياب كان والصفحة مسكّرة أو مخفية
+    let visited = false;
+    if (dt > DATA.GRANDMA_AFTER) { grandmaVisit(); visited = true; }
     if (idle) {
-      if (!idleSince) { idleSince = now; idleGrandma = false; }
-      if (!idleGrandma && now - idleSince > DATA.GRANDMA_AFTER) { idleGrandma = true; grandmaVisit(); }
+      if (!idleSince) { idleSince = now; idleGrandma = visited; }
+      if (!idleGrandma && now - idleSince > DATA.GRANDMA_AFTER) { idleGrandma = true; if (!visited) grandmaVisit(); }
     } else {
       idleSince = 0;
     }
@@ -439,12 +447,6 @@ const Game = (() => {
       // صباح جديد: الطاقة تتجدد بالكامل مرة واحدة
       state.energy = DATA.ENERGY_MAX;
       state.energyDay = key;
-      state.clock.refills++;
-      markDirty();
-    } else if (Date.parse(last) - Date.parse(key) > CLOCK_FIX && clockResetAllowed(now)) {
-      // الساعة كانت مضبوطة على المستقبل ثم صُحّحت: نعيد المرجع بدون تجديد إضافي
-      state.energyDay = key;
-      noteClockReset(now);
       markDirty();
     }
   }
@@ -788,7 +790,8 @@ const Game = (() => {
         continue;
       }
       const f = state.farm[id];
-      if (now < f.since || f.stock >= def.cap) { f.since = now; continue; }
+      if (now < f.since) continue; // الساعة رجعت شوي: منستنّى تلحق (والرجعة الكبيرة بتصلّحها acceptClockFix)
+      if (f.stock >= def.cap) { f.since = now; continue; }
       const n = Math.floor((now - f.since) / def.everyMs);
       if (n > 0) {
         f.stock = Math.min(def.cap, f.stock + n);
@@ -1038,6 +1041,7 @@ const Game = (() => {
 
   return {
     init, tick, save, saveIfDirty, stopSaving, on, setIdle,
+    get saveFailed() { return saveWarned; },
     get state() { return state; },
     isFirstRun, cropInfo, cropCount, sellPriceFor, levelInfo, level, unlocksAt, isUnlocked,
     tierOf, nextTier, nextPlot, dayKey, takeNotices, setPaused, restInfo,

@@ -1505,8 +1505,10 @@ const UI = (() => {
 
     // عند العودة للعبة نحسب الوقت المنقضي فوراً، وعند الخروج نحفظ
     document.addEventListener('visibilitychange', () => {
-      Game.setIdle(document.hidden || !!lockState);
+      // الفترة اللي فاتت كانت مخفية: بتنحسب غياب، وبعدها منرجع للحالة الحالية
+      Game.setIdle(true);
       Game.tick(Date.now());
+      Game.setIdle(document.hidden || !!lockState);
       if (document.hidden) Game.save();
       else tick();
     });
@@ -1518,7 +1520,9 @@ const UI = (() => {
     Stall.init();
     Cat.init();
     Sound.init();
-    Game.on('saveFailed', () => toast('ما قدرنا نحفظ اللعبة على هالجهاز 😕 خلّي أهلك يشيّكوا المساحة', 5000));
+    const saveFailedMsg = () => toast('ما قدرنا نحفظ اللعبة على هالجهاز 😕 خلّي أهلك يشيّكوا المساحة', 5000);
+    Game.on('saveFailed', saveFailedMsg);
+    if (Game.saveFailed) saveFailedMsg(); // الحفظ الأول بيصير قبل ما نسمع للحدث
     if (SaveStore.recovered === 'backup') toast('صار خلل بالحفظ، ورجّعنا آخر نسخة سليمة 💚', 5000);
     else if (SaveStore.recovered === 'broken') toast('صار خلل بالحفظ، فبلّشنا سطح جديد. الحفظ القديم محفوظ بنسخة جانبية', 6000);
     // نطلب من المتصفح ما يمسح بيانات اللعبة لحاله

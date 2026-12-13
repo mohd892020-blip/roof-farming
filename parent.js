@@ -103,7 +103,12 @@ const Parent = (() => {
   // بعد 3 أجوبة غلط: قفل دقيقة (محفوظ حتى بعد إعادة التحميل)
   const LOCK_KEY = 'rooftop_gate_lock';
   let fails = 0;
-  const lockedUntil = () => { try { return Number(localStorage.getItem(LOCK_KEY)) || 0; } catch (e) { return 0; } };
+  // قفل أطول من دقيقة معناه الساعة رجعت لورا: منتجاهله حتى ما تنقفل البوابة لأيام
+  const lockedUntil = () => {
+    let until = 0;
+    try { until = Number(localStorage.getItem(LOCK_KEY)) || 0; } catch (e) { /* لا شيء */ }
+    return until > Date.now() + DATA.MIN ? 0 : until;
+  };
   function registerFail() {
     if (++fails < 3) return false;
     fails = 0;
@@ -159,7 +164,7 @@ const Parent = (() => {
     keypad({
       hero: '🔐', title: 'للأهل فقط', prompt: `كم يساوي <b dir="ltr">${a} × ${b}</b> ؟`, maxLen: 3, secret: false,
       onSubmit: (v, wrong) => {
-        if (Number(v) === a * b) { UI.closeModal(); onPass(); return; }
+        if (Number(v) === a * b) { fails = 0; UI.closeModal(); onPass(); return; }
         wrong();
         if (!$('pinDisplay')) return; // انقفلت البوابة
         if (++tries >= 2) mathGate(onPass, hard); // سؤال جديد بعد محاولتين
@@ -172,7 +177,7 @@ const Parent = (() => {
       hero: '🔐', title: 'رمز الأهل', prompt: 'أدخل الرمز المكوّن من 4 أرقام', maxLen: 4, secret: true,
       extra: '<button class="btn big" id="forgotPin">نسيت الرمز</button>',
       onSubmit: (v, wrong) => {
-        if (hashPin(v) === P().pin) { UI.closeModal(); onPass(); } else wrong();
+        if (hashPin(v) === P().pin) { fails = 0; UI.closeModal(); onPass(); } else wrong();
       },
     });
     // نسيان الرمز: سؤال ضرب أصعب

@@ -43,7 +43,6 @@ const SaveStore = (() => {
       orders: [],              // طلبات الجيران
       pigeon: { lastFedDay: '', visits: 0 },
       login: { days: 0, lastDay: '' },
-      clock: { refills: 0, lastReset: -7 }, // لتحديد تصليح الساعة
     };
   }
 
@@ -121,10 +120,7 @@ const SaveStore = (() => {
       .slice(0, DATA.ORDERS.SLOTS)
       .map(o => ({ who: o.who, plantId: o.plantId, qty: Math.max(1, safeInt(o.qty, 1)), done: !!o.done }));
     s.pigeon = { lastFedDay: (s.pigeon && typeof s.pigeon.lastFedDay === 'string') ? s.pigeon.lastFedDay : '', visits: safeInt(s.pigeon && s.pigeon.visits, 0) };
-    s.clock = {
-      refills: safeInt(s.clock && s.clock.refills, 0),
-      lastReset: s.clock && Number.isInteger(s.clock.lastReset) ? s.clock.lastReset : -7,
-    };
+    delete s.clock; // حقل قديم من تصليح سابق
     s.login = { days: safeInt(s.login && s.login.days, 0), lastDay: (s.login && typeof s.login.lastDay === 'string') ? s.login.lastDay : '' };
 
     if (!Array.isArray(s.plots) || s.plots.length === 0) s.plots = base.plots;
