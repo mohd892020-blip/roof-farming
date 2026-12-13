@@ -100,7 +100,20 @@ const Parent = (() => {
   const rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 
   // لوحة أرقام كبيرة: تستخدم لسؤال الضرب ولرمز PIN
-  function keypad({ hero, title, prompt, maxLen, secret, onSubmit, extra }) {
+  // بعد 3 أجوبة غلط: قفل دقيقة (محفوظ حتى بعد إعادة التحميل)
+  const LOCK_KEY = 'rooftop_gate_lock';
+  let fails = 0;
+  const lockedUntil = () => { try { return Number(localStorage.getItem(LOCK_KEY)) || 0; } catch (e) { return 0; } };
+  function registerFail() {
+    if (++fails < 3) return false;
+    fails = 0;
+    try { localStorage.setItem(LOCK_KEY, String(Date.now() + DATA.MIN)); } catch (e) { /* لا شيء */ }
+    UI.closeModal();
+    UI.toast('جرّب كمان دقيقة 🔐');
+    return true;
+  }
+
+  function keypad({ hero, title, prompt, maxLen, secret, onSubmit, extra, counted = true }) {
     let value = '';
     UI.showModal(`
       <div class="hero">${hero}</div>
@@ -131,6 +144,7 @@ const Parent = (() => {
       if (secret && value.length === maxLen) onSubmit(value, wrong);
     };
     function wrong() {
+      if (counted && registerFail()) return;
       value = '';
       draw();
       UI.replay(display, 'shake');
@@ -138,14 +152,16 @@ const Parent = (() => {
   }
 
   function mathGate(onPass, hard) {
-    const a = hard ? rand(12, 19) : rand(6, 9);
-    const b = rand(6, 9);
+    // نسيان الرمز: رقمين من خانتين، أصعب بكثير من السؤال العادي
+    const a = hard ? rand(13, 29) : rand(6, 9);
+    const b = hard ? rand(13, 29) : rand(6, 9);
     let tries = 0;
     keypad({
       hero: '🔐', title: 'للأهل فقط', prompt: `كم يساوي <b dir="ltr">${a} × ${b}</b> ؟`, maxLen: 3, secret: false,
       onSubmit: (v, wrong) => {
         if (Number(v) === a * b) { UI.closeModal(); onPass(); return; }
         wrong();
+        if (!$('pinDisplay')) return; // انقفلت البوابة
         if (++tries >= 2) mathGate(onPass, hard); // سؤال جديد بعد محاولتين
       },
     });
@@ -164,16 +180,17 @@ const Parent = (() => {
   }
 
   function gate(onPass) {
+    if (Date.now() < lockedUntil()) { UI.toast('جرّب كمان دقيقة 🔐'); return; }
     if (P().pin) pinGate(onPass);
     else mathGate(onPass, false);
   }
 
   function setPinFlow() {
     keypad({
-      hero: '🔢', title: 'رمز جديد', prompt: 'اختر رمزاً من 4 أرقام', maxLen: 4, secret: true,
+      hero: '🔢', title: 'رمز جديد', prompt: 'اختر رمزاً من 4 أرقام', maxLen: 4, secret: true, counted: false,
       onSubmit: first => {
         keypad({
-          hero: '🔢', title: 'أكّد الرمز', prompt: 'أدخل الرمز مرة ثانية', maxLen: 4, secret: true,
+          hero: '🔢', title: 'أكّد الرمز', prompt: 'أدخل الرمز مرة ثانية', maxLen: 4, secret: true, counted: false,
           onSubmit: (second, wrong) => {
             if (second !== first) { wrong(); UI.toast('الرمزان غير متطابقين، جرّب مرة ثانية'); return; }
             P().pin = hashPin(first);

@@ -30,7 +30,14 @@ const Game = (() => {
   let dirty = false;
   let savingEnabled = true;
   function markDirty() { dirty = true; }
-  function save() { if (savingEnabled) SaveStore.save(state); dirty = false; }
+  let saveWarned = false;
+  function save() {
+    if (!savingEnabled) return;
+    const ok = SaveStore.save(state);
+    dirty = false;
+    if (!ok && !saveWarned) { saveWarned = true; emit('saveFailed'); }
+    if (ok) saveWarned = false;
+  }
   function stopSaving() { savingEnabled = false; }
   function saveIfDirty() { if (dirty) save(); }
   function commit() { markDirty(); save(); emit('change'); }
@@ -72,23 +79,49 @@ const Game = (() => {
 
   /* ---------- الوقت ---------- */
 
+  // اللعبة مفتوحة بس مخفية أو على شاشة قفل: الوقت بينحسب غياب
+  // (ما في عطش، ولا عصافير، ولا دود بيبطّئ، والجدّة بتمر بعد 24 ساعة)
+  let idle = false;
+  let idleSince = 0;
+  let idleGrandma = false;
+  function setIdle(v) { idle = !!v; }
+
+  // إرجاع الساعة: رجعة صغيرة بتجمّد الوقت لحد ما الساعة تلحق، حتى ما ينربح وقت بالتقديم والترجيع.
+  // رجعة كبيرة (أكثر من يومين، غالباً تصليح ساعة غلط) بتقبل مرة كل 7 تعبئات طاقة بالكثير
+  const CLOCK_FIX = 2 * DATA.DAY;
+  let resetTickAt = -1;
+  const clockResetAllowed = now => resetTickAt === now || state.clock.refills - state.clock.lastReset >= 7;
+  function noteClockReset(now) {
+    if (resetTickAt === now) return;
+    state.clock.lastReset = state.clock.refills;
+    resetTickAt = now;
+  }
+
   function tick(now) {
     refreshEnergy(now);
     refreshDay(now);
     farmTick(now);
     let dt = now - state.lastSeen;
     if (!Number.isFinite(dt) || dt < 0) {
-      // الساعة رجعت للخلف: لا نمو سالب، نبدأ العدّ من الوقت الحالي
-      state.lastSeen = now;
+      if (!Number.isFinite(state.lastSeen) || (-dt > CLOCK_FIX && clockResetAllowed(now))) {
+        state.lastSeen = now;
+        noteClockReset(now);
+      }
       clearBirds();
       markDirty();
       return;
     }
     if (dt === 0) return;
     if (dt > DATA.GRANDMA_AFTER) grandmaVisit();
+    if (idle) {
+      if (!idleSince) { idleSince = now; idleGrandma = false; }
+      if (!idleGrandma && now - idleSince > DATA.GRANDMA_AFTER) { idleGrandma = true; grandmaVisit(); }
+    } else {
+      idleSince = 0;
+    }
     dt = Math.min(dt, DATA.MAX_CATCHUP); // قفزة كبيرة للأمام = 7 أيام كحد أقصى
     state.lastSeen = now;
-    const away = dt > DATA.AWAY_THRESHOLD;
+    const away = idle || dt > DATA.AWAY_THRESHOLD;
     if (away) clearBirds(); // أثناء الغياب لا توجد عصافير
     state.plots.forEach((plot, i) => grow(plot, dt, away, i));
     if (!away && !paused && state.tutorial.step === 'done') { birdTick(now, dt); pestTick(now, dt); }
@@ -256,7 +289,7 @@ const Game = (() => {
 
   function refreshDay(now) {
     const key = dayKey(now);
-    if (state.weather.day === key) return;
+    if (state.weather.day && key <= state.weather.day) return;
     const firstEver = !state.weather.day;
     // الطقس يُختار مرة واحدة لكل يوم
     const list = Object.values(DATA.WEATHER);
@@ -308,7 +341,7 @@ const Game = (() => {
     if (g.seeds) for (const id of Object.keys(g.seeds)) state.seeds[id] = (state.seeds[id] || 0) + g.seeds[id];
   }
 
-  const pigeonWaiting = (now = Date.now()) => state.pigeon.lastFedDay !== dayKey(now);
+  const pigeonWaiting = (now = Date.now()) => dayKey(now) > state.pigeon.lastFedDay;
 
   function feedPigeon(now = Date.now()) {
     if (!pigeonWaiting(now)) return { ok: false };
@@ -323,7 +356,7 @@ const Game = (() => {
   // أول دخول في كل يوم: نعدّ الأيام الكلية. اليوم الأول = هدية البداية
   function claimLogin(now = Date.now()) {
     const key = dayKey(now);
-    if (state.login.lastDay === key) return null;
+    if (key <= state.login.lastDay) return null;
     state.login.lastDay = key;
     state.login.days++;
     let reward = null;
@@ -406,10 +439,12 @@ const Game = (() => {
       // صباح جديد: الطاقة تتجدد بالكامل مرة واحدة
       state.energy = DATA.ENERGY_MAX;
       state.energyDay = key;
+      state.clock.refills++;
       markDirty();
-    } else if (Date.parse(last) - Date.parse(key) > 2 * DATA.DAY) {
+    } else if (Date.parse(last) - Date.parse(key) > CLOCK_FIX && clockResetAllowed(now)) {
       // الساعة كانت مضبوطة على المستقبل ثم صُحّحت: نعيد المرجع بدون تجديد إضافي
       state.energyDay = key;
+      noteClockReset(now);
       markDirty();
     }
   }
@@ -592,7 +627,7 @@ const Game = (() => {
     return { ok: true, plant: p, xp: p.xp, bonus, fact: p.facts[count % p.facts.length], levelUps, hybrid: hybrid ? { id: got, first: firstFind } : null };
   }
 
-  const sellPriceFor = id => (plant(id) ? plant(id).sellPrice : DATA.EXTRA_GOODS[id].price);
+  const sellPriceFor = id => (plant(id) ? plant(id).sellPrice : DATA.EXTRA_GOODS[id] ? DATA.EXTRA_GOODS[id].price : 0);
   const itemName = id => (plant(id) || DATA.EXTRA_GOODS[id]).name;
 
   function sell(plantId, n = 1) {
@@ -843,14 +878,17 @@ const Game = (() => {
 
   function gamesLeft(now = Date.now()) {
     const g = state.games;
-    if (g.day !== dayKey(now)) return DATA.GAMES.DAILY_REWARDS;
+    const key = dayKey(now);
+    if (key > g.day) return DATA.GAMES.DAILY_REWARDS;
+    if (key < g.day) return 0;
     return Math.max(0, DATA.GAMES.DAILY_REWARDS - g.rewards);
   }
 
   function gameReward(kind, now = Date.now()) {
     const g = state.games;
     const key = dayKey(now);
-    if (g.day !== key) { g.day = key; g.rewards = 0; }
+    if (key > g.day) { g.day = key; g.rewards = 0; }
+    if (key < g.day) return 0;
     if (g.rewards >= DATA.GAMES.DAILY_REWARDS) return 0;
     const coins = kind === 'memory' ? DATA.GAMES.MEMORY_COINS : DATA.GAMES.QUIZ_COINS;
     g.rewards++;
@@ -863,7 +901,10 @@ const Game = (() => {
 
   function hijri(now) {
     try {
-      const parts = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { day: 'numeric', month: 'numeric', year: 'numeric' }).formatToParts(new Date(now));
+      const fmt = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { day: 'numeric', month: 'numeric', year: 'numeric' });
+      // بعض الأجهزة ما بتدعم الهجري وبترجّع التاريخ الميلادي بصمت
+      if (!String(fmt.resolvedOptions().calendar).startsWith('islamic')) return null;
+      const parts = fmt.formatToParts(new Date(now));
       const get = t => Number(String((parts.find(x => x.type === t) || {}).value || '').replace(/\D/g, ''));
       return { d: get('day'), m: get('month'), y: get('year') || get('relatedYear') };
     } catch (e) {
@@ -925,7 +966,8 @@ const Game = (() => {
   function catHeart(now = Date.now()) {
     const c = state.cat;
     const key = dayKey(now);
-    if (c.day !== key) { c.day = key; c.dayHearts = 0; }
+    if (key > c.day) { c.day = key; c.dayHearts = 0; }
+    if (key < c.day) return { gained: false };
     if (c.dayHearts >= DATA.CAT.DAY_HEARTS) return { gained: false };
     c.dayHearts++;
     c.hearts++;
@@ -995,7 +1037,7 @@ const Game = (() => {
   }
 
   return {
-    init, tick, save, saveIfDirty, stopSaving, on,
+    init, tick, save, saveIfDirty, stopSaving, on, setIdle,
     get state() { return state; },
     isFirstRun, cropInfo, cropCount, sellPriceFor, levelInfo, level, unlocksAt, isUnlocked,
     tierOf, nextTier, nextPlot, dayKey, takeNotices, setPaused, restInfo,

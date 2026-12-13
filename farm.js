@@ -7,12 +7,14 @@
 const Farm = (() => {
   const $ = id => document.getElementById(id);
   let isOpen = false;
+  let lastHtml = '';
 
   function show() {
     isOpen = true;
     const o = $('farmOverlay');
     o.style.top = `${document.querySelector('.hud').offsetHeight}px`;
     o.hidden = false;
+    lastHtml = '';
     render();
   }
 
@@ -65,7 +67,10 @@ const Farm = (() => {
 
   function render() {
     if (!isOpen) return;
-    $('farmBody').innerHTML = DATA.FARM_ORDER.map(card).join('');
+    const html = DATA.FARM_ORDER.map(card).join('');
+    if (html === lastHtml) return; // ما في تغيير: ما منعيد البناء حتى ما تضيع ضغطة
+    lastHtml = html;
+    $('farmBody').innerHTML = html;
   }
 
   function onClick(e) {

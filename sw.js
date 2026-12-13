@@ -1,12 +1,14 @@
 'use strict';
 /* =========================================================
    sw.js — تشغيل اللعبة بدون إنترنت.
-   ملفات اللعبة: الشبكة أولاً حتى تصل التحديثات، والنسخة المحفوظة عند انقطاع الإنترنت.
+   الصفحة: الشبكة أولاً بمهلة 4 ثواني، وإلا النسخة المحفوظة.
+   ملفات الصفحة بتمشي ورا الصفحة: إذا الصفحة إجت من الشبكة كل ملفاتها من الشبكة،
+   وإذا إجت من المحفوظ كل ملفاتها من المحفوظ. هيك ما بيختلط ملف جديد مع ملف قديم.
    الخطوط: من المحفوظ أولاً.
    عند إضافة ملف جديد للعبة: أضفه إلى SHELL وارفع رقم CACHE.
    ========================================================= */
 
-const CACHE = 'sathi-v2';
+const CACHE = 'sathi-v3';
 const SHELL = [
   './',
   'index.html',
@@ -43,19 +45,43 @@ self.addEventListener('activate', e => {
   );
 });
 
-// الشبكة أولاً، مع مهلة قصيرة حتى لا تعلق اللعبة على إنترنت ضعيف
-function networkFirst(req) {
-  return caches.open(CACHE).then(cache => new Promise(resolve => {
-    let done = false;
-    const fallback = () => cache.match(req, { ignoreSearch: true }).then(hit => hit || cache.match('index.html'));
-    const timer = setTimeout(() => { done = true; fallback().then(resolve); }, 4000);
-    fetch(req).then(res => {
-      if (res.ok) cache.put(req, res.clone());
-      if (!done) { done = true; clearTimeout(timer); resolve(res); }
-    }).catch(() => {
-      if (!done) { done = true; clearTimeout(timer); fallback().then(resolve); }
-    });
+// مصدر كل صفحة مفتوحة: 'net' أو 'cache' (بيضيع إذا انطفى الـ service worker، وقتها منرجع للشبكة)
+const sources = new Map();
+
+function withTimeout(promise, ms) {
+  return new Promise((resolve, reject) => {
+    const t = setTimeout(() => reject(new Error('timeout')), ms);
+    promise.then(v => { clearTimeout(t); resolve(v); }, e => { clearTimeout(t); reject(e); });
+  });
+}
+
+function fromCache(cache, req) {
+  return cache.match(req, { ignoreSearch: true });
+}
+
+function navigate(e) {
+  return caches.open(CACHE).then(cache => withTimeout(fetch(e.request), 4000).then(res => {
+    if (res.ok) cache.put('index.html', res.clone());
+    sources.set(e.resultingClientId, 'net');
+    return res;
+  }).catch(() => {
+    sources.set(e.resultingClientId, 'cache');
+    return fromCache(cache, 'index.html').then(hit => hit || fetch(e.request));
   }));
+}
+
+function asset(e) {
+  const req = e.request;
+  return caches.open(CACHE).then(cache => {
+    if (sources.get(e.clientId) === 'cache') {
+      return fromCache(cache, req).then(hit => hit || fetch(req));
+    }
+    // الصفحة من الشبكة: الملف من الشبكة بدون مهلة، والمحفوظ بس إذا ما في إنترنت أبداً
+    return fetch(req).then(res => {
+      if (res.ok) cache.put(req, res.clone());
+      return res;
+    }).catch(() => fromCache(cache, req));
+  });
 }
 
 function cacheFirst(req) {
@@ -68,6 +94,6 @@ function cacheFirst(req) {
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
-  if (url.origin === self.location.origin) e.respondWith(networkFirst(e.request));
+  if (url.origin === self.location.origin) e.respondWith(e.request.mode === 'navigate' ? navigate(e) : asset(e));
   else if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') e.respondWith(cacheFirst(e.request));
 });

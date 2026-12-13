@@ -43,6 +43,7 @@ const SaveStore = (() => {
       orders: [],              // طلبات الجيران
       pigeon: { lastFedDay: '', visits: 0 },
       login: { days: 0, lastDay: '' },
+      clock: { refills: 0, lastReset: -7 }, // لتحديد تصليح الساعة
     };
   }
 
@@ -65,6 +66,9 @@ const SaveStore = (() => {
     s.scarecrow = !!s.scarecrow;
     s.seeds = cleanCounts(s.seeds);
     s.crops = cleanCounts(s.crops);
+    // بضاعة أو بذور مش معروفة (حفظ معدّل أو نسخة أقدم) ما بتدخل اللعبة
+    for (const id of Object.keys(s.crops)) if (!DATA.PLANTS[id] && !DATA.EXTRA_GOODS[id]) delete s.crops[id];
+    for (const id of Object.keys(s.seeds)) if (!DATA.PLANTS[id]) delete s.seeds[id];
     s.products = cleanCounts(s.products);
     for (const id of Object.keys(s.products)) if (!DATA.RECIPES[id]) delete s.products[id];
     const cat = s.cat && typeof s.cat === 'object' ? s.cat : {};
@@ -117,6 +121,10 @@ const SaveStore = (() => {
       .slice(0, DATA.ORDERS.SLOTS)
       .map(o => ({ who: o.who, plantId: o.plantId, qty: Math.max(1, safeInt(o.qty, 1)), done: !!o.done }));
     s.pigeon = { lastFedDay: (s.pigeon && typeof s.pigeon.lastFedDay === 'string') ? s.pigeon.lastFedDay : '', visits: safeInt(s.pigeon && s.pigeon.visits, 0) };
+    s.clock = {
+      refills: safeInt(s.clock && s.clock.refills, 0),
+      lastReset: s.clock && Number.isInteger(s.clock.lastReset) ? s.clock.lastReset : -7,
+    };
     s.login = { days: safeInt(s.login && s.login.days, 0), lastDay: (s.login && typeof s.login.lastDay === 'string') ? s.login.lastDay : '' };
 
     if (!Array.isArray(s.plots) || s.plots.length === 0) s.plots = base.plots;
@@ -198,15 +206,30 @@ const SaveStore = (() => {
     return normalize(d, now);
   }
 
+  // نسخة سليمة احتياطية، ومكان للحفظ الخربان حتى ما ينكتب فوقه
+  const BACKUP_KEY = `${DATA.SAVE_KEY}_backup`;
+  const BROKEN_KEY = `${DATA.SAVE_KEY}_broken`;
+  let recovered = null; // 'backup' = رجعنا لآخر نسخة سليمة، 'broken' = ما في نسخة سليمة
+
+  function parse(raw, now) {
+    try { return raw ? migrate(JSON.parse(raw), now) : null; } catch (e) { return null; }
+  }
+  const read = key => { try { return localStorage.getItem(key); } catch (e) { return null; } };
+  const write = (key, v) => { try { localStorage.setItem(key, v); return true; } catch (e) { return false; } };
+
   function load(now) {
-    try {
-      const raw = localStorage.getItem(DATA.SAVE_KEY);
-      if (!raw) return null;
-      return migrate(JSON.parse(raw), now);
-    } catch (e) {
-      console.warn('تعذّر تحميل الحفظ', e);
-      return null;
+    const raw = read(DATA.SAVE_KEY);
+    if (!raw) return null;
+    const s = parse(raw, now);
+    if (s) {
+      write(BACKUP_KEY, raw);
+      return s;
     }
+    console.warn('الحفظ خربان، منرجع لآخر نسخة سليمة');
+    write(BROKEN_KEY, raw);
+    const b = parse(read(BACKUP_KEY), now);
+    recovered = b ? 'backup' : 'broken';
+    return b;
   }
 
   function save(state) {
@@ -220,8 +243,11 @@ const SaveStore = (() => {
   }
 
   function clear() {
-    try { localStorage.removeItem(DATA.SAVE_KEY); } catch (e) { /* لا شيء */ }
+    try {
+      localStorage.removeItem(DATA.SAVE_KEY);
+      localStorage.removeItem(BACKUP_KEY);
+    } catch (e) { /* لا شيء */ }
   }
 
-  return { fresh, load, save, clear, migrate, freshParent };
+  return { fresh, load, save, clear, migrate, freshParent, get recovered() { return recovered; } };
 })();

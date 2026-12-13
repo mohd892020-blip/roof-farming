@@ -378,10 +378,21 @@ const UI = (() => {
     Sound.play('coin');
   }
 
+  // اللوحة السفلية ما بتنبني كل ثانية: بس لما يتغيّر شي بيبيّن فيها، حتى ما تضيع ضغطة ولا يروح التركيز
+  let sheetKey = '';
+  function sheetStateKey() {
+    const s = Game.state;
+    return JSON.stringify([sheet.kind, sheet.opts, s.coins, s.xp, s.crops, s.seeds, s.products, s.tools, s.orders, s.decor,
+      s.plots.length, s.plots.map(p => p.tier), s.stats.birdsShooed, s.scarecrow, s.challenge, Game.season()]);
+  }
+
   function render() {
     renderHud();
     renderPlots();
-    if (sheet) renderSheet();
+    if (sheet) {
+      const key = sheetStateKey();
+      if (key !== sheetKey) { sheetKey = key; renderSheet(); }
+    }
     Tutorial.update();
   }
 
@@ -1463,6 +1474,7 @@ const UI = (() => {
 
   function tick() {
     const now = Date.now();
+    Game.setIdle(document.hidden || !!lockState);
     Game.tick(now);
     refreshLock();
     Parent.track(now, !!lockState);
@@ -1492,6 +1504,7 @@ const UI = (() => {
 
     // عند العودة للعبة نحسب الوقت المنقضي فوراً، وعند الخروج نحفظ
     document.addEventListener('visibilitychange', () => {
+      Game.setIdle(document.hidden || !!lockState);
       Game.tick(Date.now());
       if (document.hidden) Game.save();
       else tick();
@@ -1504,6 +1517,11 @@ const UI = (() => {
     Stall.init();
     Cat.init();
     Sound.init();
+    Game.on('saveFailed', () => toast('ما قدرنا نحفظ اللعبة على هالجهاز 😕 خلّي أهلك يشيّكوا المساحة', 5000));
+    if (SaveStore.recovered === 'backup') toast('صار خلل بالحفظ، ورجّعنا آخر نسخة سليمة 💚', 5000);
+    else if (SaveStore.recovered === 'broken') toast('صار خلل بالحفظ، فبلّشنا سطح جديد. الحفظ القديم محفوظ بنسخة جانبية', 6000);
+    // نطلب من المتصفح ما يمسح بيانات اللعبة لحاله
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
     Farm.init();
     Book.init();
     Tutorial.init();
