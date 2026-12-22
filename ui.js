@@ -96,7 +96,10 @@ const UI = (() => {
     const availH = el.scene.clientHeight - SKY_MIN - 84 - 18;
     // ما منصغّر الأحواض أقل من 0.7 بسبب الارتفاع: الصفوف الزايدة بتنشاف بالتمرير
     const z = Math.min(1.12, availW / natW, Math.max(0.7, availH / natH));
-    el.plotsWrap.style.maxHeight = `${Math.max(130, availH)}px`;
+    // التمرير (والقص) بس لما الأحواض فعلاً ما بتوسع
+    const overflow = natH * z > availH + 2;
+    el.plotsWrap.classList.toggle('scroll', overflow);
+    el.plotsWrap.style.maxHeight = overflow ? `${Math.max(130, availH) + 12}px` : '';
     el.plots.style.setProperty('--z', z.toFixed(3));
   }
 
@@ -487,8 +490,7 @@ const UI = (() => {
   function showModal(html) {
     el.modal.innerHTML = html;
     el.modalOverlay.hidden = false;
-    const first = el.modal.querySelector('input') ? null : el.modal.querySelector('button');
-    if (first) first.focus({ preventScroll: true });
+    if (!el.modal.querySelector('input')) el.modal.focus({ preventScroll: true });
   }
 
   function closeModal() {
@@ -505,6 +507,7 @@ const UI = (() => {
     const reason = Parent.lockReason(Date.now());
     if (reason === lockState) return;
     lockState = reason;
+    lockedTicks = 29; // أول دورة بعد أي تغيير بالقفل بترسم فوراً
     el.app.classList.toggle('night', reason === 'sleep');
     el.app.classList.toggle('locked', !!reason);
     Game.setPaused(!!reason);
@@ -835,7 +838,7 @@ const UI = (() => {
     if (tab === 'buy') {
       body += `<div class="card-list">${visiblePlants().map(p => seedCard(p, false)).join('')}</div>`;
     } else if (tab === 'tools') {
-      body += `<div class="card-list">${DATA.TOOL_ORDER.filter(id => !DATA.TOOLS[id].reward).map(id => toolCard(DATA.TOOLS[id])).join('')}</div>`;
+      body += `<div class="card-list">${[...DATA.TOOL_ORDER, ...(Game.state.tools.umbrella ? ['umbrella'] : [])].filter(id => !DATA.TOOLS[id].reward).map(id => toolCard(DATA.TOOLS[id])).join('')}</div>`;
       body += guardCards();
     } else {
       const crops = Game.state.crops;
@@ -925,7 +928,7 @@ const UI = (() => {
       </div>
       <div class="actions">
         ${owned ? `<button class="btn green" data-act="${t.use ? 'useTool' : 'placeTool'}" data-id="${t.id}">${t.use ? 'استعمله' : 'ركّبه'}</button>` : ''}
-        <button class="btn gold" data-act="buyTool" data-id="${t.id}" ${!locked && s.coins >= t.price ? '' : 'disabled'}>اشترِ <i class="coin sm"></i> ${t.price}</button>
+        ${t.retired ? '' : `<button class="btn gold" data-act="buyTool" data-id="${t.id}" ${!locked && s.coins >= t.price ? '' : 'disabled'}>اشترِ <i class="coin sm"></i> ${t.price}</button>`}
       </div>
     </div>`;
   }

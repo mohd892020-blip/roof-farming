@@ -8,7 +8,7 @@
    عند إضافة ملف جديد للعبة: أضفه إلى SHELL وارفع رقم CACHE.
    ========================================================= */
 
-const CACHE = 'sathi-v6';
+const CACHE = 'sathi-v7';
 const SHELL = [
   './',
   'index.html',

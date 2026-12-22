@@ -990,7 +990,7 @@ const Game = (() => {
   function buyTool(toolId) {
     const t = DATA.TOOLS[toolId];
     if (!t) return { ok: false, reason: 'unknown' };
-    if (t.reward) return { ok: false, reason: 'reward' };
+    if (t.reward || t.retired) return { ok: false, reason: 'reward' };
     if (level() < t.level) return { ok: false, reason: 'level' };
     if (state.coins < t.price) return { ok: false, reason: 'coins' };
     state.coins -= t.price;

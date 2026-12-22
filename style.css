@@ -1767,7 +1767,9 @@ button {
 /* ---------- تصليحات الفحص الشامل (2026-12-22) ---------- */
 /* الشاشة الصغيرة: السما بتوسع عمود الأزرار، والأحواض الزايدة بالتمرير */
 .sky-area { min-height: 190px; }
-.plots-wrap { position: relative; z-index: 4; overflow-x: hidden; overflow-y: auto; padding-top: 12px; -webkit-overflow-scrolling: touch; }
+.plots-wrap { position: relative; z-index: 4; }
+.plots-wrap.scroll { overflow-x: hidden; overflow-y: auto; padding-top: 12px; -webkit-overflow-scrolling: touch; }
+.modal:focus { outline: none; }
 /* شريط تقدّم ورا العدّاد */
 .timer { background: linear-gradient(to right, #cdebb5 var(--p, 0%), rgba(255, 248, 236, .92) var(--p, 0%)); }
 .timer.slow { background: linear-gradient(to right, #ffe2ae var(--p, 0%), #fff1d6 var(--p, 0%)); }

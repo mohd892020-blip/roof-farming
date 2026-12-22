@@ -295,7 +295,7 @@ const DATA = (() => {
     // الأدوات. المظلة انشالت من المتجر (فايدتها كانت شبه صفر)، واللي مركّبة من قبل بتضل شغّالة
     TOOLS: {
       sprinkler: { id: 'sprinkler', name: 'رشاش ماء آلي', desc: 'تركّبه على حوض، فيسقيه لوحده دائماً', price: 1200, level: 10, icon: '💦' },
-      umbrella: { id: 'umbrella', name: 'مظلة', desc: 'تركّبها على حوض، فيعطش نص المرات', price: 120, level: 5, icon: '⛱️' },
+      umbrella: { id: 'umbrella', name: 'مظلة', desc: 'تركّبها على حوض، فيعطش نص المرات', price: 120, level: 5, icon: '⛱️', retired: true },
       fertilizer: { id: 'fertilizer', name: 'سماد', desc: 'بيقصّر الوقت الباقي للنص (مرة لكل نبتة)', price: 30, level: 2, icon: '🧪', use: true, energy: 1, boost: 0.5 },
       // الشبكة لا تُشترى: مكافأة لطرد العصافير
       net: { id: 'net', name: 'شبكة حماية', desc: 'تغطي نبتة فلا تقف عليها العصافير', reward: true, level: 1, icon: '🥅' },
@@ -406,9 +406,9 @@ const DATA = (() => {
       lemonade: { id: 'lemonade', name: 'ليموناضة', icon: '🍋', vessel: '🥤', level: 12, needs: { lemon: 1, mint: 2 }, price: 560, action: 'squeeze', taps: 12 },
       omelette: { id: 'omelette', name: 'عجة', icon: '🍳', vessel: '🥘', level: 4, needs: { egg: 2, mint: 1 }, price: 110, action: 'stir', taps: 8 },
       honeytea: { id: 'honeytea', name: 'شاي بالعسل', icon: '🍵', vessel: '🍵', level: 8, needs: { honey: 1, mint: 2 }, price: 156, action: 'stir', taps: 8 },
-      jam: { id: 'jam', name: 'مربى فراولة', icon: '🍓', vessel: '🍲', level: 35, needs: { strawberry: 2, honey: 1 }, price: 1380, action: 'stir', taps: 12 },
-      cake: { id: 'cake', name: 'كيكة برتقال', icon: '🍰', vessel: '🥣', level: 38, needs: { orange: 1, egg: 2 }, price: 1200, action: 'mash', taps: 12 },
-      pickles: { id: 'pickles', name: 'زيتون مكبوس', icon: '🥗', vessel: '🏺', level: 39, needs: { olive: 2 }, price: 2850, action: 'mash', taps: 12 },
+      jam: { id: 'jam', name: 'مربى فراولة', icon: '🍓', vessel: '🍲', level: 18, needs: { strawberry: 2, honey: 1 }, price: 1380, action: 'stir', taps: 12 },
+      cake: { id: 'cake', name: 'كيكة برتقال', icon: '🍰', vessel: '🥣', level: 27, needs: { orange: 1, egg: 2 }, price: 1200, action: 'mash', taps: 12 },
+      pickles: { id: 'pickles', name: 'زيتون مكبوس', icon: '🥗', vessel: '🏺', level: 35, needs: { olive: 2 }, price: 2850, action: 'mash', taps: 12 },
     },
     RECIPE_ORDER: ['tea', 'sauce', 'omelette', 'hot', 'makdous', 'honeytea', 'zaatar', 'sage', 'lemonade', 'jam', 'cake', 'pickles'],
     COOK_ACTIONS: {
@@ -464,6 +464,8 @@ const DATA = (() => {
       bench: { id: 'bench', name: 'مصطبة حجر', icon: '🧱', price: 13000, level: 31, html: '🧱🧱', spot: 'left:40%;top:-18px;font-size:16px' },
       wheel: { id: 'wheel', name: 'دولاب هوا', icon: '🎡', price: 15000, level: 34, html: '🎡', spot: 'left:12%;top:-150px;font-size:30px' },
       stars: { id: 'stars', name: 'نجوم مضيئة', icon: '✨', price: 17000, level: 37, html: '✨⭐✨', spot: 'left:52%;top:-160px;font-size:16px' },
+      swing: { id: 'swing', name: 'مرجوحة', icon: '🎠', price: 19000, level: 38, html: '🎠', spot: 'left:30%;top:30px;font-size:26px' },
+      palm: { id: 'palm', name: 'نخلة زينة', icon: '🌴', price: 21000, level: 39, html: '🌴', spot: 'left:16%;top:-34px;font-size:30px' },
       // جوائز دفتر المزارع (لا تُشترى)
       greenhouse: { id: 'greenhouse', name: 'بيت زجاجي صغير', icon: '🌱', album: true, html: '🌱', spot: 'left:20%;top:58px;font-size:24px' },
       oven: { id: 'oven', name: 'فرن طابون', icon: '🍞', album: true, html: '🍞', spot: 'left:62%;top:58px;font-size:22px' },
@@ -474,7 +476,7 @@ const DATA = (() => {
       olivebasket: { id: 'olivebasket', name: 'سلة زيتون', icon: '🧺', price: 250, level: 1, html: '🧺', spot: 'left:52%;top:34px;font-size:22px' },
     },
     DECOR_ORDER: ['pots', 'flags', 'chairs', 'lanterns', 'lights', 'rug', 'birdhouse', 'vine', 'fountain', 'telescope', 'kite',
-      'pond', 'dovecote', 'jar', 'sundial', 'bench', 'wheel', 'stars', 'crescent', 'balloons', 'olivebasket',
+      'pond', 'dovecote', 'jar', 'sundial', 'bench', 'wheel', 'stars', 'swing', 'palm', 'crescent', 'balloons', 'olivebasket',
       'seedling', 'sunflower', 'medal', 'teaset', 'greenhouse', 'oven', 'rainbow'],
 
     // تحدي الواقع الأسبوعي (اختياري): يؤكده الأهل، والجائزة قطعة زينة خاصة
