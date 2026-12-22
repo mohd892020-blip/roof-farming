@@ -102,7 +102,7 @@ const LevelMap = (() => {
 
     // البداية والنهاية
     const start = pos(1);
-    html += `<div class="map-sign start" style="left:${start.x}px;top:${start.y + 70}px">🏠 ${Game.state.roofName || DATA.DEFAULT_ROOF_NAME}</div>`;
+    html += `<div class="map-sign start" style="left:${start.x}px;top:${start.y + 70}px">🏠 ${UI.escapeHtml(Game.state.roofName || DATA.DEFAULT_ROOF_NAME)}</div>`;
     html += `<div class="map-finish" style="left:${W / 2}px;top:${pos(N).y - 110}px">🏆<span>مراحل جديدة قريباً ✨</span></div>`;
 
     // اللاعب

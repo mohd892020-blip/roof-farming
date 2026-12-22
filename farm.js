@@ -49,11 +49,11 @@ const Farm = (() => {
       </div>`;
     }
     const every = UI.fmtLong(d.everyMs);
-    const status = info.full ? `صار مليان! اجمع ${good.name} ${good.icon}` : `${good.name} الجاي بعد ${UI.fmtLong(info.nextMs)}`;
+    const status = info.full ? `صار مليان! تعال اجمع ${good.icon}` : `${good.icon} الجاي بعد ${UI.fmtLong(info.nextMs)}`;
     return `<div class="farm-card">
       <h3>${d.icon} ${d.name}</h3>
       ${scene(id, info)}
-      <p class="farm-note">${status}<br><small>${good.icon} وحدة كل ${every}، والعش بيوسع ${d.cap}</small></p>
+      <p class="farm-note">${status}<br><small>${good.icon} وحدة كل ${every}، وبيوسع ${d.cap}</small></p>
       <button class="btn green big" data-collect="${id}" ${info.stock ? '' : 'disabled'}>اجمع ${good.name} (${info.stock})</button>
       ${id === 'hive' ? hiveTip() : ''}
     </div>`;
@@ -61,7 +61,7 @@ const Farm = (() => {
 
   function hiveTip() {
     const found = DATA.HYBRIDS.filter(h => Game.state.stats.discovered[h.result]).length;
-    return `<p class="farm-tip">🐝 النحل بيلقّح النباتات المتجاورة. جرّب تزرع أنواع مختلفة جنب بعض، يمكن تطلعلك نبتة بلون جديد!
+    return `<p class="farm-tip">🐝 النحل بيحب التنويع! ازرع أنواع مختلفة جنب بعض، وممكن يجيبلك نوع نادر بلون جديد.
       <b>اكتشفت ${found} من ${DATA.HYBRIDS.length}</b></p>`;
   }
 

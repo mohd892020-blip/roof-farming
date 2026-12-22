@@ -249,7 +249,7 @@ const Parent = (() => {
     $('parentBody').innerHTML = `
       <section class="p-card">
         <h3>⏱️ وقت اللعب اليومي</h3>
-        <p class="p-note">لعب اليوم: <b>${used}</b> دقيقة${p.limitMin ? ` من ${p.limitMin + extraToday}` : ''}</p>
+        <p class="p-note">لعب اليوم: <b>${used}</b> ${used >= 3 && used <= 10 ? 'دقايق' : 'دقيقة'}${p.limitMin ? ` من ${p.limitMin + extraToday}` : ''}</p>
         <div class="chips">
           ${DATA.LIMIT_OPTIONS.map(n => `<button class="chip ${p.limitMin === n ? 'on' : ''}" data-limit="${n}">${n ? `${n} د` : 'إيقاف'}</button>`).join('')}
         </div>
@@ -281,10 +281,9 @@ const Parent = (() => {
       </section>
 
       <section class="p-card">
-        <h3>🔔 الأصوات والإشعارات</h3>
+        <h3>🔊 الأصوات</h3>
         ${toggle('sound', p.sound, 'الأصوات')}
         ${toggle('music', p.music, 'موسيقى هادئة')}
-        ${toggle('notifications', p.notifications, 'إشعار إيجابي واحد يومياً (في التطبيق)')}
       </section>
 
       <section class="p-card">
@@ -449,7 +448,7 @@ const Parent = (() => {
           const r = Game.completeChallenge();
           if (r.ok) {
             Sound.play('gift');
-            UI.toast(`صارت ${r.decor.name} على السطح ${r.decor.icon}`);
+            UI.toast(`صار عندك ${r.decor.name} على السطح ${r.decor.icon}`);
           }
           break;
         }

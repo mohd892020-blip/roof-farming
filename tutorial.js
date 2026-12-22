@@ -81,7 +81,7 @@ const Tutorial = (() => {
     UI.showModal(`
       <div class="hero">👨‍👩‍👧</div>
       <h2>رسالة للأهل</h2>
-      <p>تقدرون تضبطون وقت اللعب اليومي ووضع النوم من منطقة الأهل ⚙️</p>
+      <p>من منطقة الأهل ⚙️ بتضبطوا وقت اللعب اليومي ووضع النوم. ومنيح تعيّنوا رمز سري، لأنه سؤال الضرب بيحلّه الولد الكبير</p>
       <div class="row">
         <button class="btn green big" id="noteSet">الإعدادات</button>
         <button class="btn big" id="noteSkip">تخطي</button>

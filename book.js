@@ -97,7 +97,7 @@ const Book = (() => {
 
   function gamesList() {
     const left = Game.gamesLeft();
-    return `<p class="sheet-note">${left ? `باقي ${left} جوائز اليوم 🎁` : 'خلصت جوائز اليوم، بس فيك تلعب للتسلية 😊'}</p>
+    return `<p class="sheet-note">${left ? `باقي ${left === 1 ? 'جائزة وحدة' : left === 2 ? 'جائزتين' : `${left} جوائز`} اليوم 🎁` : 'خلصت جوائز اليوم، بس فيك تلعب للتسلية 😊'}</p>
       <div class="card-list">
         <div class="item-card"><div class="ic emoji">🃏</div><div class="info"><h3>لعبة الذاكرة</h3>
           <div class="desc">لاقي كل نبتتين متشابهتين</div><div class="meta"><span>الجائزة <i class="coin sm"></i> ${DATA.GAMES.MEMORY_COINS}</span></div></div>
@@ -119,7 +119,7 @@ const Book = (() => {
   function memoryView() {
     const won = view.cards.every(c => c.done);
     return `<div class="game-head"><button class="btn" data-back>رجوع</button><b>محاولات: ${view.tries}</b></div>
-      <div class="memory-grid">${view.cards.map((c, k) => `<button class="mem-card ${c.open || c.done ? 'open' : ''} ${c.done ? 'done' : ''}" data-card="${k}">
+      <div class="memory-grid">${view.cards.map((c, k) => `<button class="mem-card ${c.open || c.done ? 'open' : ''} ${c.done ? 'done' : ''}" data-card="${k}" aria-label="${c.open || c.done ? DATA.PLANTS[c.id].name : `ورقة ${k + 1}`}">
         ${c.open || c.done ? UI.Art.icon(DATA.PLANTS[c.id]) : '<span>🌱</span>'}</button>`).join('')}</div>
       ${won ? `<div class="game-win">🎉 لقيتهم كلهم! ${view.reward ? `أخذت ${view.reward} عملة` : ''}<button class="btn green big" data-game="memory">مرة ثانية</button></div>` : ''}`;
   }
@@ -150,13 +150,11 @@ const Book = (() => {
     setTimeout(() => { a.open = c.open = false; view.busy = false; if (view && view.kind === 'memory') render(); }, 800);
   }
 
-  // سؤال من معلومات النباتات: نخفي اسم النبتة ونختار من 3 صور
+  // سؤال بتلميح خاص لكل نبتة (DATA.QUIZ): جملة بتميّزها وما فيها اسمها ولا اسم نبتة تانية
   function startQuiz() {
     const all = DATA.PLANT_ORDER.map(id => DATA.PLANTS[id]);
     const p = all[Math.floor(Math.random() * all.length)];
-    let fact = p.facts[Math.floor(Math.random() * p.facts.length)];
-    for (const w of p.name.split(' ')) fact = fact.replace(new RegExp(`(ال)?${w}(ات|ة)?`, 'g'), '…');
-    fact = fact.replace(/…(\s*…)+/g, '…');
+    const fact = DATA.QUIZ[p.id];
     const others = shuffle(all.filter(x => x.id !== p.id)).slice(0, 2);
     view = { kind: 'quiz', answer: p.id, fact, options: shuffle([p, ...others]).map(x => x.id), picked: null };
     render();
@@ -204,7 +202,7 @@ const Book = (() => {
       UI.render();
     } else if (d.claim) {
       const r = Game.claimAlbum(d.claim);
-      if (r.ok) { Sound.play('gift'); UI.confetti(); UI.toast(`صار ${r.decor.name} على سطحك ${r.decor.icon}`, 3000); UI.render(); }
+      if (r.ok) { Sound.play('gift'); UI.confetti(); UI.toast(`صار عندك ${r.decor.name} على السطح ${r.decor.icon}`); UI.render(); }
     } else if (d.game === 'memory') return startMemory();
     else if (d.game === 'quiz') return startQuiz();
     else if (t.hasAttribute('data-back')) view = null;

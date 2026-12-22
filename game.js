@@ -66,12 +66,15 @@ const Game = (() => {
   // المظلة تجعل الحوض يعطش نص المرات
   const waterInterval = (p, plot) =>
     Math.max(DATA.MIN_WATER_INTERVAL, p.growMs * DATA.WATER_FRACTION) * (plot && plot.umbrella ? DATA.UMBRELLA_WATER_MULT : 1);
-  // المرحلة 4: الطقس المشمس، الآفات، السماد
+  // لحد 9 أحواض 3 أعمدة، وبعدها 4. الواجهة والتلقيح بيستعملوا نفس الرقم
+  const plotCols = n => (n <= 9 ? 3 : 4);
+
   // الطقس المشمس يسرّع، والعصفور والدودة يبطئان (الدودة لا تبطئ أثناء الغياب)
   function growthRate(crop, away) {
     let r = DATA.WEATHER[state.weather.type].growth;
     if (crop && crop.bird) r *= DATA.BIRDS.SLOW;
     if (crop && crop.pest && !away) r *= DATA.PESTS.SLOW;
+    // quick: البداية السريعة (أول 5 نباتات بدقيقة)، ومع tutorial نبتة الشرح الأولى بـ 30 ثانية
     if (crop && crop.quick) r *= plant(crop.plantId).growMs / (crop.tutorial ? DATA.TUTORIAL_GROW_MS : DATA.QUICK_START.MS);
     if (crop && DATA.PLANT_SEASON[crop.plantId] === season()) r *= DATA.SEASON_BOOST;
     return r;
@@ -202,7 +205,7 @@ const Game = (() => {
       if (!plot.crop) return;
       if (plot.crop.bird) { perched++; return; }
       const info = cropInfo(i);
-      if (info.ready || plot.net) return;
+      if (info.ready || info.thirsty || plot.net) return; // العصفور ما بيوقف على نبتة ناطرة سقاية
       growing++;
       for (let w = 0; w <= info.stage; w++) targets.push(i);
     });
@@ -268,6 +271,8 @@ const Game = (() => {
     }
   }
 
+  // التقدّم بيزيد بالوقت. وقت اللعب الفعلي بيوقف عند "محطة العطش" الجاية (nextThirstAt) وبتعطش النبتة.
+  // وقت الغياب أو مع الرشاش ما في وقوف: المحطات اللي انقطعت بتنحسب مسقية
   function grow(plot, dt, away, index) {
     const crop = plot.crop;
     if (!crop) return;
@@ -317,7 +322,8 @@ const Game = (() => {
     const free = N.map((_, i) => i).filter(i => !used.includes(i));
     const who = free[Math.floor(Math.random() * free.length)];
     // من النباتات المفتوحة، وكمية تناسب مدة النمو
-    const plants = DATA.PLANT_ORDER.map(plant).filter(isUnlocked);
+    // بلا أشجار: الشجرة بتاخد أيام، والطلب ما لازم يعلق
+    const plants = DATA.PLANT_ORDER.map(plant).filter(p => isUnlocked(p) && !p.repeat);
     const p = plants[Math.floor(Math.random() * plants.length)];
     const h = p.growMs / DATA.HOUR;
     const [lo, hi] = h <= 0.34 ? [3, 6] : h <= 1 ? [2, 4] : h <= 6 ? [1, 3] : [1, 2];
@@ -480,6 +486,7 @@ const Game = (() => {
     DATA.DECOR_ORDER.forEach(id => { const d = DATA.DECOR[id]; if (!d.challenge && !d.album && d.level === L) list.push({ type: 'decor', decor: d }); });
     DATA.FARM_ORDER.forEach(id => { const f = DATA.FARM[id]; if (f.level === L) list.push({ type: 'farm', farm: f }); });
     DATA.STORY.forEach(c => { if (c.level === L && L > 1) list.push({ type: 'story', chapter: c }); });
+    DATA.RECIPE_ORDER.forEach(id => { const r = DATA.RECIPES[id]; if (r.level === L && L > 1) list.push({ type: 'recipe', recipe: r }); });
     return list;
   }
 
@@ -825,7 +832,7 @@ const Game = (() => {
 
   function neighbors(i) {
     const n = state.plots.length;
-    const cols = n <= 9 ? 3 : 4;
+    const cols = plotCols(n);
     const out = [i - cols, i + cols];
     if (i % cols) out.push(i - 1);
     if ((i + 1) % cols) out.push(i + 1);
@@ -947,7 +954,7 @@ const Game = (() => {
     if (t.step === 'water' && (!info || !info.thirsty)) t.step = 'wait';
     if (t.step === 'wait' && (!info || info.ready)) t.step = 'harvest';
     if (t.step === 'harvest' && !info) t.step = 'sell';
-    if (t.step === 'sell' && state.stats.sold > 0) t.step = 'done';
+    if (t.step === 'sell' && (state.stats.sold > 0 || state.stats.earned > 0)) t.step = 'done'; // بيع أو بسطة أو طلب جيران
     if (t.step !== before) markDirty();
     return t.step;
   }
@@ -997,6 +1004,7 @@ const Game = (() => {
     const plot = state.plots[i];
     if (!plot || !DATA.TOOLS[toolId] || DATA.TOOLS[toolId].use) return { ok: false, reason: 'unknown' };
     if (plot[toolId]) return { ok: false, reason: 'has' };
+    if (toolId === 'umbrella' && plot.sprinkler) return { ok: false, reason: 'has' }; // الرشاش أصلاً بيمنع العطش
     if (!state.tools[toolId]) return { ok: false, reason: 'none' };
     state.tools[toolId]--;
     if (!state.tools[toolId]) delete state.tools[toolId];
@@ -1040,7 +1048,7 @@ const Game = (() => {
   }
 
   return {
-    init, tick, save, saveIfDirty, stopSaving, on, setIdle,
+    init, tick, save, saveIfDirty, stopSaving, on, setIdle, plotCols,
     get saveFailed() { return saveWarned; },
     get state() { return state; },
     isFirstRun, cropInfo, cropCount, sellPriceFor, levelInfo, level, unlocksAt, isUnlocked,

@@ -8,7 +8,7 @@
    عند إضافة ملف جديد للعبة: أضفه إلى SHELL وارفع رقم CACHE.
    ========================================================= */
 
-const CACHE = 'sathi-v5';
+const CACHE = 'sathi-v6';
 const SHELL = [
   './',
   'index.html',
@@ -17,6 +17,7 @@ const SHELL = [
   'state.js',
   'game.js',
   'parent.js',
+  'art.js',
   'ui.js',
   'birds.js',
   'map.js',
