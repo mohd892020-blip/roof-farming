@@ -34,7 +34,7 @@ const Farm = (() => {
     return `<div class="farm-scene hive-scene">
       <span class="bee b1">🐝</span><span class="bee b2">🐝</span><span class="bee b3">🐝</span>
       <div class="hive-box">🍯</div>
-      <div class="nest">${'🫙'.repeat(info.stock) || '<span class="nest-empty">الجرار فاضية</span>'}</div>
+      <div class="nest">${'🍯'.repeat(info.stock) || '<span class="nest-empty">الجرار فاضية</span>'}</div>
     </div>`;
   }
 

@@ -760,7 +760,7 @@ const UI = (() => {
 
   function unlockLabel(u) {
     if (u.type === 'plant') return [Art.icon(u.plant), `بذور ${u.plant.name}`];
-    if (u.type === 'plot') return ['🪴', 'حوض جديد تقدر تشتريه'];
+    if (u.type === 'plot') return ['🌱', 'حوض جديد تقدر تشتريه'];
     if (u.type === 'tier') return [u.tier.icon, `ترقية الأحواض: ${u.tier.name}`];
     if (u.type === 'decor') return [u.decor.icon, `زينة: ${u.decor.name}`];
     if (u.type === 'farm') return [u.farm.icon, u.farm.name];
@@ -1072,12 +1072,12 @@ const UI = (() => {
     el.sheetTitle.textContent = 'الترقيات 🔨';
     const lvl = Game.level();
     const np = Game.nextPlot();
-    let body = '<h3 class="section-title">🪴 أحواض جديدة</h3>';
+    let body = '<h3 class="section-title">🌱 أحواض جديدة</h3>';
     if (!np) {
       body += '<div class="empty-state">سطحك فيه 16 حوضاً، أكبر سطح! 🎉</div>';
     } else {
       body += `<div class="card-list"><div class="item-card ${np.levelOk ? '' : 'locked'}">
-        <div class="ic emoji">🪴</div>
+        <div class="ic emoji">🌱</div>
         <div class="info">
           <h3>حوض رقم ${np.number}</h3>
           <div class="desc">مكان جديد لنبتة إضافية</div>
@@ -1206,7 +1206,7 @@ const UI = (() => {
         render();
         replay(plotEl(r.index), 'pop');
         puff(plotEl(r.index));
-        toast('حوض جديد على سطحك! 🪴');
+        toast('حوض جديد على سطحك! 🌱');
         break;
       }
       case 'upgradeMode':
@@ -1266,7 +1266,7 @@ const UI = (() => {
   function openNameModal(first) {
     const current = Game.state.roofName;
     el.modal.innerHTML = `
-      <div class="hero">${first ? '🏠🌱' : '🪧'}</div>
+      <div class="hero">${first ? '🏠🌱' : '✏️'}</div>
       <h2>${first ? 'أهلاً بك في سطحي الأخضر!' : 'اسم السطح'}</h2>
       <p>${first ? 'شو اسم سطحك؟' : 'اكتب اسماً جديداً لسطحك'}</p>
       <input id="nameInput" type="text" maxlength="${DATA.MAX_ROOF_NAME}" placeholder="مثلاً: سطح زياد وميرنا" value="${first ? '' : escapeHtml(current)}" autocomplete="off">
